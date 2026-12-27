@@ -1575,6 +1575,23 @@
    "typ": 0,
    "spec": 0.5
   },
+  "M_Stoff": {
+   "art": "stoff",
+   "a": [
+    0.04,
+    0.043,
+    0.05
+   ],
+   "b": [
+    0.165,
+    0.172,
+    0.188
+   ],
+   "faden": 2.4,
+   "re": 0.45,
+   "ra": 0.86,
+   "falten": 0.6
+  },
   "M_StoffSeite": {
    "art": "stoff",
    "a": [
@@ -1834,7 +1851,7 @@
    "kollision": 44,
    "fern": true,
    "dreiecke": [
-    33904,
+    44704,
     9002
    ],
    "rot": null,
@@ -1888,7 +1905,7 @@
    "kollision": 19,
    "fern": true,
    "dreiecke": [
-    68493,
+    75405,
     4279
    ],
    "rot": null,
@@ -1912,11 +1929,11 @@
     -0.0,
     0.0
    ],
-   "kollision": 24,
+   "kollision": 27,
    "fern": true,
    "dreiecke": [
-    124191,
-    4989
+    170121,
+    14679
    ],
    "rot": null,
    "bewegung": null,
@@ -1939,11 +1956,11 @@
     -0.0,
     0.0
    ],
-   "kollision": 56,
+   "kollision": 61,
    "fern": true,
    "dreiecke": [
-    279354,
-    9385
+    393812,
+    40023
    ],
    "rot": null,
    "bewegung": null,
@@ -3438,7 +3455,7 @@
    "kollision": 3,
    "fern": true,
    "dreiecke": [
-    6396,
+    12224,
     844
    ],
    "rot": null,
@@ -3600,21 +3617,21 @@
    "kollision": 98,
    "fern": true,
    "dreiecke": [
-    15820,
-    4332
+    29800,
+    6908
    ],
    "rot": null,
    "bewegung": null,
    "gelaende": false,
    "min": [
-    -4.657,
-    -75.177,
+    -4.647,
+    -75.166,
     3.98
    ],
    "max": [
     68.663,
     -13.815,
-    11.1
+    11.134
    ]
   },
   "SM_Tal_Schranke_Einfahrt": {

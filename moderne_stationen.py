@@ -9,6 +9,7 @@ def part(n,c,o=(0,0,0)): p=_p(n,c,o); p.kc=KC.get(c,c); return p
 exec(open(ROOT+"/dachgras.py",encoding="utf8").read())
 exec(open(ROOT+"/seilbahn.py",encoding="utf8").read())
 exec(open(ROOT+"/stuetzenbau.py",encoding="utf8").read())
+exec(open(ROOT+"/moebel.py",encoding="utf8").read())
 exec(open(f"{ROOT}/{NAME.lower()}.py",encoding="utf8").read())
 for p in parts: p.kc=KC.get(p.col,p.col)
 finish(CAMS,SUN); export()

@@ -225,7 +225,7 @@ for ST in STATIONEN:
         x=EA.spawn_actor_from_object(STUETZE[a["mesh"]],unreal.Vector(*a["lage"][:3]),drehung(a["lage"][3:])); x.set_actor_label(a["name"]); x.set_folder_path("Stuetze"); x.tags=[ST,"ROLLEN"]; x.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE); BAU[a["name"]]=x
         if a["eltern"] in BAU: KW=unreal.AttachmentRule.KEEP_WORLD; x.attach_to_actor(BAU[a["eltern"]],"",KW,KW,KW,False)
         if a["bewegung"]: GR.setdefault(a["name"].rsplit("_",1)[0],[]).append((x,a["bewegung"]))
-    for g,t in GR.items(): versuch(lambda:sequenz(ST,g,t,1. if "Drehkreuz" in g else 1.5 if "Tuer" in g else 3. if "Weiche" in g else 2.5 if "Schranke" in g else 8.),"Sequenz "+g)
+    for g,t in GR.items(): versuch(lambda:sequenz(ST,g,t,1. if "Drehkreuz" in g else 1.5 if "Tuer" in g else 4.5 if "Weiche" in g else 2.5 if "Schranke" in g else 8.),"Sequenz "+g)
     w=unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     for n,L in S["instanzen"].items():                                                                       # roof grass as foliage
         if n not in MESH: continue

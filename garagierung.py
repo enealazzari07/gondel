@@ -85,10 +85,21 @@ def weiche(nr,x,z,normal_kurve):
         P=V((0,0,0))
         for j in range(k): w=(j+.5)*WT*g; P+=V((WL*cos(w),WL*sin(w),0))
         return B@Matrix.Translation(P)@Matrix.Rotation((k+.5)*WT*g,4,"Z")
+    ruck=lambda f:(lambda t:t*t*t*(t*(6*t-15)+10))(min(1,max(0,(f-.2)/.6))); lage=lambda f:1-ruck(f) if normal_kurve else ruck(f)      # unlock, swing softly, dock, lock
     for k in range(3):
-        fn=lambda f,k=k:pose(k,1-f if normal_kurve else f); q=beweglich(f"SM_Berg_Weiche_{nr}_{k+1}",TE,fn(0.),fn)
+        fn=lambda f,k=k:pose(k,lage(f)); q=beweglich(f"SM_Berg_Weiche_{nr}_{k+1}",TE,fn(0.),fn)
         q.fbox((0,0,-.085),X,Y,Z,(.004,-.055,-.02),(WL-.004,.055,.02),"M_Stahl",.004); q.cyl((0,0,-.128),(0,0,-.104),.058,24,"M_StahlDunkel"); q.cyl((0,0,-.140),(0,0,-.127),.020,6,"M_Stahl"); q.fbox((WL/2,0,-.105),X,Y,Z,(-.16,-.03,-.022),(.16,.03,0),"M_Gelb",.004)
-        if k==2: q.fbox((WL,0,-.105),X,Y,Z,(-.07,-.075,-.020),(.0,.075,0),"M_StahlDunkel",.004)
+        if k==2: q.fbox((WL,0,-.105),X,Y,Z,(-.07,-.075,-.020),(.0,.075,0),"M_StahlDunkel",.004); q.fbox((WL,0,-.125),X,Y,Z,(-.058,-.024,-.040),(-.012,.024,0),"M_StahlDunkel",.004); dreher(q,V((WL-.0118,0,-.143)),Y,Z,X,[(.0165,0),(.0165,.0008),(.0130,.0010),(.0130,-.004),(0,-.004)],"M_Stahl",20)
+    # docking points at both end positions: stop with rubber buffer, holder and a bolt that locks the rail end
+    M1=gs.M.copy()
+    for j,ende in enumerate((1,0) if normal_kurve else (0,1)):
+        D=pose(2,ende)@Matrix.Translation((WL,0,0)); s=1 if ende else -1; gs.M=D
+        gs.fbox((0,0,0),X,Y,Z,(.03,-.040,-.120),(.17,.040,-.106),"M_StahlDunkel",.003); gs.fbox((0,s*.098,0),X,Y,Z,(-.095,-.007,-.168),(.10,.007,-.088),"M_StahlDunkel",.003); gs.fbox((0,0,0),X,Y,Z,(.055,min(0,s*.10),-.118),(.10,max(0,s*.10),-.107),"M_StahlDunkel",.002)
+        nah(gs,lambda:([gs.cyl((x_,s*.091,-.112),(x_,s*.080,-.112),.013,18,"M_Gummi") for x_ in (-.065,-.012)],[gs.cyl((x_,y_,-.120),(x_,y_,-.126),.006,6,"M_Stahl") for x_ in (.045,.155) for y_ in (-.030,.030)]))
+        dreher(gs,V((.028,0,-.143)),Y,Z,X,[(.0145,0),(.021,.001),(.0225,.004),(.0225,.012),(.0195,.015),(.0195,.105),(.0225,.108),(.0225,.128),(.018,.133),(0,.133)],"M_Alublech",24); nah(gs,lambda:([dreher(gs,V((.050+q*.011,0,-.143)),Y,Z,X,[(.0195,0),(.0222,.001),(.0222,.0045),(.0195,.0055)],"M_Alublech",24) for q in range(7)],gs.tube(weich([(.158,0,-.143),(.19,0,-.143),(.215,s*.03,-.125),(.24,s*.045,-.10)],.02),.0042,8,"M_Gummi"),gs.cyl((.146,-s*.0195,-.143),(.146,-s*.0245,-.143),.0045,12,"M_TasterGruenAn")))
+        hub=lambda f,j=j,D=D:D@Matrix.Translation((.052*(min(1,f/.18) if j==0 else 1-min(1,max(0,(f-.82)/.18))),0,0))
+        q=beweglich(f"SM_Berg_Weiche_{nr}_{4+j}",TE,hub(0.),hub); dreher(q,V((.040,0,-.143)),Y,Z,-X,[(.0125,0),(.0125,.078),(.0085,.088),(0,.089)],"M_Stahl",20)
+    gs.M=M1
     # drive below the first hinge, bracket to the carrier, position lamps
     o=V((x,-2.6,z)); gs.cyl(o+Z*-.30,o+Z*-.142,.030,16,"M_Stahl"); getriebemotor(gs,o+V((-.10,.03,-.385)),-X,Z,.225,welle=0); gs.cyl(o+V((0,0,-.32)),o+V((0,0,-.285)),.050,24,"M_StahlDunkel"); gs.fbox(o+V((-.02,.26,0)),X,Y,Z,(-.05,-.09,-.36),(.05,-.06,-.12),SG,.003); gs.fbox(o+V((-.02,.24,-.36)),X,Y,Z,(-.05,-.09,-.012),(.05,.02,.012),SG,.003); gs.fbox(o+V((-.12,.10,-.13)),X,Y,Z,(-.05,-.12,-.012),(.05,.17,.008),SG,.003)
     gs.fbox(o+V((-.17,.21,-.24)),X,Y,Z,(-.035,-.03,-.10),(.035,.03,.10),"M_Schwarz",.006); [taster(gs,o+V((-.17,.18,-.24+d)),X,Z,-Y,"druck",f,1.3,schild=False) for d,f in ((.045,"Gruen"),(-.045,"Rot"))]
@@ -96,10 +107,8 @@ weiche(1,13.,Z0,True)
 for i,xk in enumerate(XK[:-1]): weiche(i+2,xk,zg,False)
 # ---- fit-out: switch cabinet, shelves, bench, bins, exit door
 gb.M=OT; schrank(gb,RX0+.30,.2,F2,X); schrank(gb,RX0+.30,1.15,F2,X); regal(gb,(RX0+.08+.6,2.2,F2),pi/2,3); regal(gb,(RX0+.08+.6,13.2,F2),pi/2,3); o=V((RX0,8.2,F2))
-gb.fbox(o,X,Y,Z,(.07,0,.86),(.80,2.6,.92),"M_Holz",.006); [gb.box((RX0+a-.03,8.2+c-.03,F2),(RX0+a+.03,8.2+c+.03,F2+.86),"M_StahlDunkel") for a in (.12,.74) for c in (.06,2.54)]; gb.fbox(o,X,Y,Z,(.10,.12,.30),(.76,.95,.84),"M_StahlDunkel",.006); [gb.fbox(o,X,Y,Z,(.76,.15,.33+j*.125),(.785,.92,.445+j*.125),"M_Rot",.004) for j in range(4)]; gb.col_box((RX0+.05,8.2,F2),(RX0+.80,10.8,F2+.92))
-gb.fbox(o,Y,Z,X,(0,1.15,.05),(2.6,2.15,.07),"M_StahlDunkel",.003)
-for j in range(8): y=8.45+j*.28; L_=.16+j*.02; gb.cyl((RX0+.085,y,F2+2.0-L_),(RX0+.085,y,F2+2.0),.007,8,"M_Stahl"); [gb.cyl((RX0+.075,y,F2+2.0-c),(RX0+.095,y,F2+2.0-c),.020,12,"M_Stahl") for c in (0,L_)]
-[rad(gb,RX0+.45,11.6,F2+j*.09,.165,.085) for j in range(5)]; gb.fbox((RX1,RY0+1.2,F2),Y,Z,-X,(0,0,.05),(1.0,2.1,.08),"M_StahlDunkel",.006); gb.fbox((RX1,RY0+1.2,F2),Y,Z,-X,(-.07,0,.05),(1.07,2.17,.065),"M_Stahl",.003); gb.tube([(RX1-.08,RY0+1.32,F2+1.05),(RX1-.14,RY0+1.32,F2+1.05),(RX1-.14,RY0+1.46,F2+1.05)],.010,10,"M_Stahl"); gb.fbox((RX1,RY0+1.45,F2+2.3),Y,Z,-X,(0,0,.05),(.5,.16,.09),"M_LichtGruen",.004)
+werkbank(gb,(RX0+.80,8.2,F2),pi/2,2.6)
+[rad(gb,RX0+.45,11.6,F2+j*.088,.165,.085) for j in range(5)]; gb.fbox((RX1,RY0+1.2,F2),Y,Z,-X,(0,0,.05),(1.0,2.1,.08),"M_StahlDunkel",.006); gb.fbox((RX1,RY0+1.2,F2),Y,Z,-X,(-.07,0,.05),(1.07,2.17,.065),"M_Stahl",.003); gb.tube([(RX1-.08,RY0+1.32,F2+1.05),(RX1-.14,RY0+1.32,F2+1.05),(RX1-.14,RY0+1.46,F2+1.05)],.010,10,"M_Stahl"); gb.fbox((RX1,RY0+1.45,F2+2.3),Y,Z,-X,(0,0,.05),(.5,.16,.09),"M_LichtGruen",.004)
 gr.M=gs.M=gb.M=Matrix()
 # ---- data for the game: grip course per track with the switch positions, parking places
 ro=OT.to_euler().z; ue=lambda x,y,z,w:[*(lambda q:(round(q.x*100,1),round(-q.y*100,1),round(q.z*100,1)))(OT@V((x,y,z))),round(-math.degrees(w+ro),2)]

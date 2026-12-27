@@ -84,7 +84,7 @@ Das Seil verlässt beide Stationen waagrecht, die erste Stütze ist deshalb so h
 
 Vom Umlaufrad führt eine Rampe in den Raum unter der Halle. Dort hängen sechs Gleise mit je neun Plätzen an der Decke, zusammen Platz für 54 Gondeln. 24 Gondeln sind zum Zeigen schon parkiert.
 
-- **Weichen:** `SM_Berg_Weiche_1` bis `_6`, je drei bewegliche Glieder. `LS_Berg_Weiche_n` stellt die Weiche um: Anfang ist die normale Stellung, Ende ist umgestellt. Nach dem Abspielen bleibt die Weiche in der Endstellung, zurück geht es mit **Play Reverse**. Das gilt auch für Türen und Tore. Weiche 1 schickt eine Gondel in die Garage, die Weichen 2 bis 6 wählen das Gleis.
+- **Weichen:** `SM_Berg_Weiche_1` bis `_6`, je drei bewegliche Glieder und zwei Verriegelungsbolzen (`_4` und `_5`). Ablauf in der Sequenz: Bolzen entriegelt, Schiene schwenkt weich, dockt am Anschlag an, Bolzen der neuen Stellung verriegelt. Dauer 4,5 Sekunden. `LS_Berg_Weiche_n` stellt die Weiche um: Anfang ist die normale Stellung, Ende ist umgestellt. Nach dem Abspielen bleibt die Weiche in der Endstellung, zurück geht es mit **Play Reverse**. Das gilt auch für Türen und Tore. Weiche 1 schickt eine Gondel in die Garage, die Weichen 2 bis 6 wählen das Gleis.
 - **Daten:** `garagierung` in `Bergstation_station.json` enthält je Gleis die nötigen Weichenstellungen und die Punkte der Fahrt, dazu alle Plätze.
 - **Im Level:** `GLEIS_<n>_<i>` sind die Fahrpunkte der Klemme, `GONDELPLATZ_*` die Plätze mit den Tags `FREI` oder `BELEGT`. Die parkierten Gondeln hängen dort (`Parkiert_*`).
 - Das Skript, das Gondeln hinein und hinaus fährt, ist nicht enthalten.
