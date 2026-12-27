@@ -42,7 +42,7 @@ Es wird kein Gelände mitgeliefert.
 
 Das Schaukeln rechnet die Physik von Unreal, es ist keine feste Animation. Ein Auslöser im Spiel fehlt noch, die Aufrufe dafür sind in Blueprint oder C++:
 
-- **Wind oder Stoss:** Auf der Static Mesh Component von `Gondel_n_Kabine` den Knoten **Add Impulse** aufrufen, Richtung vor oder zurück, mit **Vel Change** an. 100 ergibt ein leichtes, 250 ein starkes Schaukeln. Die Bewegung klingt von selbst ab.
+- **Wind oder Stoss:** Auf der Static Mesh Component von `Gondel_n_Kabine` den Knoten **Add Impulse** aufrufen, Richtung vor oder zurück, mit **Vel Change** an. 100 ergibt ein leichtes Schaukeln, 250 rund 15 Grad, 450 ein starkes Schaukeln. Die Bewegung klingt von selbst ab.
 - **Schief hängen, weil Leute auf einer Seite stehen:** **Set Center Of Mass** mit einem Versatz in Y, zum Beispiel 70 cm. Soll sie mehr als 12 Grad kippen, am Gelenk **Set Angular Twist Limit** erhöhen.
 - **Abstürzen:** Zuerst an der Kabine **Set Collision Response To Channel** für `WorldStatic` auf **Block** stellen, dann an `Gondel_n_Gelenk` den Knoten **Break Constraint** aufrufen. Nur die Kabine mit Glas, Türen und Licht fällt, die Klemme fährt am Seil weiter. Das Gelände braucht Kollision, sonst fällt die Kabine hindurch.
 - Die Gondel verbeult nicht und zerbricht nicht.
@@ -84,7 +84,7 @@ Das Seil verlässt beide Stationen waagrecht, die erste Stütze ist deshalb so h
 
 Vom Umlaufrad führt eine Rampe in den Raum unter der Halle. Dort hängen sechs Gleise mit je neun Plätzen an der Decke, zusammen Platz für 54 Gondeln. 24 Gondeln sind zum Zeigen schon parkiert.
 
-- **Weichen:** `SM_Berg_Weiche_1` bis `_6`, je drei bewegliche Glieder. `LS_Berg_Weiche_n` stellt die Weiche um: Anfang ist die normale Stellung, Ende ist umgestellt. Weiche 1 schickt eine Gondel in die Garage, die Weichen 2 bis 6 wählen das Gleis.
+- **Weichen:** `SM_Berg_Weiche_1` bis `_6`, je drei bewegliche Glieder. `LS_Berg_Weiche_n` stellt die Weiche um: Anfang ist die normale Stellung, Ende ist umgestellt. Nach dem Abspielen bleibt die Weiche in der Endstellung, zurück geht es mit **Play Reverse**. Das gilt auch für Türen und Tore. Weiche 1 schickt eine Gondel in die Garage, die Weichen 2 bis 6 wählen das Gleis.
 - **Daten:** `garagierung` in `Bergstation_station.json` enthält je Gleis die nötigen Weichenstellungen und die Punkte der Fahrt, dazu alle Plätze.
 - **Im Level:** `GLEIS_<n>_<i>` sind die Fahrpunkte der Klemme, `GONDELPLATZ_*` die Plätze mit den Tags `FREI` oder `BELEGT`. Die parkierten Gondeln hängen dort (`Parkiert_*`).
 - Das Skript, das Gondeln hinein und hinaus fährt, ist nicht enthalten.

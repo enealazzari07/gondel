@@ -129,7 +129,7 @@ def sequenz(ST,name,teile,dauer):
     if EAL.does_asset_exist(f"{p}/{n}"): EAL.delete_asset(f"{p}/{n}")
     q=AT.create_asset(n,p,unreal.LevelSequence,unreal.LevelSequenceFactoryNew()); q.set_display_rate(unreal.FrameRate(30,1)); e=int(dauer*30); q.set_playback_start(0); q.set_playback_end(e)
     for actor,bahn in teile:
-        t=q.add_possessable(actor).add_track(unreal.MovieScene3DTransformTrack); s=t.add_section(); s.set_range(0,e); K=s.get_all_channels(); alt=None
+        t=q.add_possessable(actor).add_track(unreal.MovieScene3DTransformTrack); s=t.add_section(); s.set_range(0,e); versuch(lambda:s.set_completion_mode(unreal.MovieSceneCompletionMode.KEEP_STATE),"Endstellung halten"); K=s.get_all_channels(); alt=None
         for i,b in enumerate(bahn):
             r=drehung(b[3:]); w=[r.roll,r.pitch,r.yaw]; w=w if alt is None else [a+(x-a+180)%360-180 for x,a in zip(w,alt)]; alt=w
             for c,v in zip(K,b[:3]+w+[1,1,1]): c.add_key(unreal.FrameNumber(round(i*e/(len(bahn)-1))),v,0.,unreal.MovieSceneTimeUnit.DISPLAY_RATE,unreal.MovieSceneKeyInterpolation.LINEAR)
