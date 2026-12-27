@@ -1,0 +1,63 @@
+{
+ "hinweis": "Leere Stellplaetze in der Garage, Unreal-Koordinaten in cm. yaw = Fahrzeugfront zum Tor.",
+ "anzahl": 3,
+ "slots": [
+  {
+   "id": "G01",
+   "typ": "garage",
+   "mitte": [
+    -4335.0,
+    1360.0,
+    -600.0
+   ],
+   "yaw": 90.0,
+   "breite": 480,
+   "laenge": 1000,
+   "einfahrt": [
+    -4335.0,
+    3000,
+    -660.0
+   ],
+   "tor": 1,
+   "belegt": false
+  },
+  {
+   "id": "G02",
+   "typ": "garage",
+   "mitte": [
+    -3675.0,
+    1360.0,
+    -600.0
+   ],
+   "yaw": 90.0,
+   "breite": 480,
+   "laenge": 1000,
+   "einfahrt": [
+    -3675.0,
+    3000,
+    -660.0
+   ],
+   "tor": 2,
+   "belegt": false
+  },
+  {
+   "id": "G03",
+   "typ": "garage",
+   "mitte": [
+    -3015.0,
+    1360.0,
+    -600.0
+   ],
+   "yaw": 90.0,
+   "breite": 480,
+   "laenge": 1000,
+   "einfahrt": [
+    -3015.0,
+    3000,
+    -660.0
+   ],
+   "tor": 3,
+   "belegt": false
+  }
+ ]
+}
