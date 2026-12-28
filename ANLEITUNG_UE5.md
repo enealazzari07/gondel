@@ -136,7 +136,14 @@ Der Weg zur Gondel und der Weg hinaus laufen auf verschiedenen Seiten der Halle,
 - Auf dem offenen Vorplatz der Talstation kreuzt der Ausgang einmal den Weg vom Parkplatz. Dort im NavMesh die Figuren einander ausweichen lassen (**RVO** oder **Detour Crowd**).
 - `python3 pruefe_stationen.py Talstation.blend` prüft alle Wege: Boden vorhanden, keine zu hohe Stufe, 50 cm freie Breite, Abstand der Warteplätze, Kreuzungen mit dem Ausgang. Braucht Python mit dem Paket `bpy`.
 
-Das Skript, das die Figuren bewegt, ist nicht enthalten.
+**Die Figuren kennen die Route nicht von selbst.** Im Level liegen nur die Punkte. Ein Skript, das die Figuren bewegt, ist nicht enthalten. So wird es in Blueprint angeschlossen:
+
+1. Ein **Nav Mesh Bounds Volume** über die ganze Station ziehen, Höhe bis über den Bahnsteig. Mit Taste P prüfen, ob Böden, Treppen und Rampen grün sind. Das Importskript legt kein Volume an.
+2. Ein Character-Blueprint mit **AI Controller** anlegen, **Auto Possess AI** auf `Placed in World or Spawned`.
+3. Wege über Tags suchen, nicht über den Actor-Namen, denn den Namen gibt es im fertigen Spiel nicht. **Get All Actors of Class with Tag** (Klasse `TargetPoint`, Tag zum Beispiel `EINGANG_1_Rampe`) liefert alle Punkte eines Weges. Nach dem dritten Tag sortieren, das ist die Nummer (von 0 an).
+4. Die Punkte nacheinander mit **AI MoveTo** anlaufen, **Acceptance Radius** etwa 30.
+5. Die Reihenfolge der Wege steht in `ablauf`. Für einen ersten Test in der Talstation: `EINGANG_1_Rampe`, `MIT_TICKET_zur_Treppe`, `TREPPE_1_links`, `SCHLANGE_Drehkreuze`, `DREHKREUZ_1`, `EINSTIEG_Spur_A`. In der Bergstation: `EINGANG_Plateau`, `MIT_TICKET_zur_Schlange`, `SCHLANGE_Drehkreuze`, `DREHKREUZ_1`, `EINSTIEG_Spur_A`.
+6. Beim Durchgehen am Drehkreuz dessen Sequenz `LS_*_Drehkreuz_<n>` abspielen. Zwischen den Wegen die Warteplätze einbauen, wie oben beschrieben.
 
 ## Innendetails nur aus der Nähe
 
