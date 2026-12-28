@@ -7,7 +7,9 @@
 3. Offene Arbeit speichern. Das Skript wechselt das Level und speichert das vorher offene nicht.
 4. **Tools > Execute Python Script** wählen und `ue_import.py` öffnen. Der Import dauert mehrere Minuten, die Ziegelmauer am längsten.
 
-Alles landet unter `/Game/CrapSognGion`. Es entstehen drei Level: `L_Talstation`, `L_Bergstation` und `L_Stuetzen` (Baukasten für die Strecke).
+Alles landet unter `/Game/CrapSognGion`. Es entstehen drei Level: `L_Talstation`, `L_Bergstation` und `L_Stuetzen` (Baukasten für die Strecke). Dazu kommt je Station ein Unterlevel `L_<Station>_Innendetail`.
+
+Die Schiebetüren, Warteschlangen, Auslöser und Innendetails sind neu und wurden noch nicht in Unreal importiert. Warnungen im Output Log beginnen mit `CSG`.
 
 ## Dateien
 
@@ -17,10 +19,11 @@ Alles landet unter `/Game/CrapSognGion`. Es entstehen drei Level: `L_Talstation`
 | `Stuetzen_Station.fbx` | Masten, Rollenbatterien, Rollenwippen, gebogene Stützen |
 | `<Station>_Station.fbx` | Gebäude, Vorplatz, Einrichtung, Parkplatz (Tal) oder Garage (Berg) |
 | `<Station>_Technik.fbx` | Umlenkrad, Reifenförderer, Schienen, Mast der Einfahrtsstütze, Seil |
+| `<Station>_Innendetail.fbx` | Kleinteile innen, die nur aus der Nähe zu sehen sind |
 | `Bergstation_Umgebung.fbx` | Muster für das Gras auf dem Garagendach |
 | `<Station>_station.json` | Materialwerte, Positionen, Bewegungen, Lampen, Gondelkurs |
 | `<Station>_parkplatz.json` | Parkplätze für das Spiel |
-| `<Station>_npc_wege.json` | Wege für Figuren, nur als Daten |
+| `<Station>_npc_wege.json` | Wege, Warteschlangen, Türen und Ablauf für Figuren, nur als Daten |
 
 Die Dateien `CrapSognGion_*`, `npc_wege.json`, `seilbahn_splines.json` und `station.json` gehören zum alten Modell mit Restaurant. Das Importskript benutzt sie nicht.
 
@@ -99,16 +102,49 @@ Vom Umlaufrad führt eine Rampe in den Raum unter der Halle. Dort hängen sechs 
 
 Alle Platzhalter heissen `SM_Tal_Bildschirm_*` und `SM_Berg_Bildschirm_*`. Sie hängen innen und aussen, stehen als Stele vor dem Eingang und liegen im Leitstand (`SM_*_Leitstand_1` bis `_3`). In jeder Gondel hängt ein weiterer im Kabinen-Mesh. Der Materialslot `M_BildschirmLeer` hat eine einzelne Bildfläche mit UV von 0 bis 1: dort ein eigenes Material mit Media Texture, Bild oder Render Target einsetzen.
 
-Die Anzeige "Nächste Gondel" ist eine feste Grafik (`T_Abfahrten_BC`) und zählt nicht mit.
-
 ## Bewegliche Teile
 
-Für jede Bewegung gibt es eine Level Sequence `LS_*`: Drehkreuze, Schranken, Garagentore, Weichen, Rollenbatterien und die Türen der Steuerkabinen. Sie werden vom Spiel aus abgespielt, zum Beispiel über einen Trigger.
+Für jede Bewegung gibt es eine Level Sequence `LS_*`: Schiebetüren, Schwenktore, Drehkreuze, Schranken, Garagentore, Weichen, Rollenbatterien und die Türen der Steuerkabinen. Sie werden vom Spiel aus abgespielt, zum Beispiel über einen Trigger.
 
 ## Parkplätze und Wege
 
 - `SLOT_*`: ein Zielpunkt je Parkplatz, mit Kennung, Typ und `FREI` als Actor-Tags.
 - `WP_*` und `ZONE_*`: Wegpunkte und Bereiche für Figuren. Sie sind nicht im Spiel getestet.
+
+## Schiebetüren
+
+- Jede Station hat zwei Schiebetüren mit je zwei Glasflügeln: `SM_*_Schiebetuer_<n>_L` und `_R`. Im Tagesbetrieb stehen sie offen, so ist auch das Level gebaut.
+- `LS_*_Schiebetuer_<n>` fährt von zu nach offen (1,6 Sekunden). **Play** öffnet, **Play Reverse** schliesst.
+- `TRIGGER_SCHIEBETUER_<n>` ist eine Trigger Box vor und hinter der Tür. In ihren Tags stehen der Name der Sequenz und der Zustand am Anfang (`OFFEN` oder `ZU`). Soll die Tür auf Personen reagieren: bei Begin Overlap **Play**, bei End Overlap **Play Reverse**, sobald niemand mehr in der Box steht. Dieser Blueprint ist nicht enthalten.
+- `LS_*_Schwenktor` öffnet das breite Glastor neben den Drehkreuzen für Rollstuhl, Kinderwagen und Personal. Es ist am Anfang zu.
+
+## Wege und Warteschlangen für Figuren
+
+Der Weg zur Gondel und der Weg hinaus laufen auf verschiedenen Seiten der Halle, getrennt durch Gurtpfosten. Zur Gondel zeigt in der Talstation `UPHILL`, in der Bergstation `DOWNHILL`. Hinaus zeigt überall `EXIT` in Grün.
+
+- **Ablauf:** `ablauf` in `<Station>_npc_wege.json` nennt Schritt für Schritt, welche Wege und welche Warteschlange eine Figur nimmt, vom Ankommen bis zum Hinausgehen.
+- **Warteplätze:** `QUEUE_<Schlange>_<nn>`, Platz 01 ist vorne. Der Actor schaut in Laufrichtung. Tags: `QUEUE`, Name der Schlange, Nummer, `FREI`.
+
+| Schlange | Plätze Tal | Plätze Berg |
+|---|---|---|
+| `TICKETS` | 20 | 8 |
+| `DREHKREUZE` | 34 | 33 |
+| `GONDEL_SPUR_A`, `GONDEL_SPUR_B` | je 5 | je 7 |
+| `GONDEL_EINSTIEG` | 10 | 10 |
+
+- **So rückt die Schlange auf:** Eine Figur stellt sich auf den hintersten freien Platz, der direkt an die Schlange anschliesst, und setzt ihn auf `BELEGT`. Wird der Platz davor frei, geht sie einen Platz vor.
+- Auf dem offenen Vorplatz der Talstation kreuzt der Ausgang einmal den Weg vom Parkplatz. Dort im NavMesh die Figuren einander ausweichen lassen (**RVO** oder **Detour Crowd**).
+- `python3 pruefe_stationen.py Talstation.blend` prüft alle Wege: Boden vorhanden, keine zu hohe Stufe, 50 cm freie Breite, Abstand der Warteplätze, Kreuzungen mit dem Ausgang. Braucht Python mit dem Paket `bpy`.
+
+Das Skript, das die Figuren bewegt, ist nicht enthalten.
+
+## Innendetails nur aus der Nähe
+
+Tassen, Bücher, Rucksäcke, Steckdosen, Bürostühle und ähnliche Teile sind in Zonen zusammengefasst (`SM_*_Nah_<Zone>`).
+
+- **Sichtweite:** Ab 22 m Entfernung werden sie nicht gezeichnet. Den Wert `NAH_CM` oben in `ue_import.py` ändern oder am Actor **Desired Max Draw Distance**.
+- **Speicher:** Damit sie auch erst bei Annäherung geladen werden, im Fenster **Levels** beim Unterlevel `L_<Station>_Innendetail` **Initially Loaded** und **Initially Visible** ausschalten. Dann eine Trigger Box um die Station legen und **Load Stream Level** und **Unload Stream Level** aufrufen. Nach dem Import ist das Unterlevel immer geladen, damit ohne Blueprint nichts fehlt.
+- Lüftungsrohre, Kabelbahnen, Uhr und Schliessfächer sieht man von weitem, sie gehören deshalb zur Station.
 
 ## Leistung
 

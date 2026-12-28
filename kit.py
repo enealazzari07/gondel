@@ -7,11 +7,11 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; sc.unit_settings.system="METRIC"
 def coll(n,parent=None):
     c=bpy.data.collections.new(n); (parent or sc.collection).children.link(c); return c
-exec(open(ROOT+"/stoffe.py",encoding="utf8").read()); Part.FASE=.006; Part.SCREEN="M_Anzeige"; exec(open(ROOT+"/mauerwerk.py",encoding="utf8").read())
-# Lettering is limited to the station names and the "next gondola" screens; all other signs and screens stay out.
+exec(open(ROOT+"/stoffe.py",encoding="utf8").read()); Part.FASE=.006; exec(open(ROOT+"/mauerwerk.py",encoding="utf8").read())
+# No atlas signs and no departure screens. The only lettering is UPHILL, DOWNHILL and EXIT (betrieb.py); other screens stay empty for own media.
 Part.sign=lambda *a,**k:None
-_scr=Part.screen; Part.screen=lambda s,i,*a,**k:_scr(s,0,*a,**k) if i==0 else bildschirm(f"SM_{NAME[:-7]}_Bildschirm_{sum('Bildschirm' in q.name for q in parts)+1}",a[0],a[1],(a[2] if len(a)>2 else 1.3)*1.25,(a[2] if len(a)>2 else 1.3)*.72)
-FONT=bpy.data.fonts.load("C:/Windows/Fonts/ariblk.ttf"); parts=[]
+Part.screen=lambda s,i,*a,**k:None if i==0 else bildschirm(f"SM_{NAME[:-7]}_Bildschirm_{sum('Bildschirm' in q.name for q in parts)+1}",a[0],a[1],(a[2] if len(a)>2 else 1.3)*1.25,(a[2] if len(a)>2 else 1.3)*.72)
+parts=[]
 def part(n,c,o=(0,0,0)): p=Part(n,c,o); parts.append(p); return p
 r0=random.Random(21)
 # ---------------------------------------------------------------- props
@@ -156,7 +156,7 @@ def terrain_part(name,c,h,xs,ys,holes,matf,M=None):
     p.gelaende=True; return p
 def span(a,b,s): n=max(1,round((b-a)/s)); return [a+(b-a)*k/n for k in range(n+1)]
 # ---------------------------------------------------------------- routes, markings, figures, check
-COL={"AUSGANG":"M_WegGruen","EINGANG":"M_WegBlau","EINSTIEG":"M_WegBlau","FAHRZEUG":"M_WegOrange"}
+COL={"AUSGANG":"M_WegGruen","EINGANG":"M_WegBlau","EINSTIEG":"M_WegBlau","WARTEN":"M_WegBlau","PERSONAL":"M_WegOrange","FAHRZEUG":"M_WegOrange"}
 def routes(R_,name,c,zones):
     m=part(name,c); placed=[]; NC=coll("NPC_WEGE_nur_Ansicht")
     for k,(t_,pts) in R_.items():
@@ -176,7 +176,7 @@ def routes(R_,name,c,zones):
         for i_,q in enumerate(pts): sp.points[i_].co=(q[0],q[1],q[2]+.12,1)
         cu.materials.append(mats[COL[t_]]); o_=bpy.data.objects.new("NPC_"+k,cu); o_.hide_render=True; NC.objects.link(o_)
     ue=lambda q:[round(q[0]*100,1),round(-q[1]*100,1),round(q[2]*100,1)]
-    json.dump({"hinweis":"Unreal-Koordinaten in cm, Punkte liegen auf dem Boden.","wege":{k:{"typ":t_,"addon":False,"punkte":[ue(q) for q in p]} for k,(t_,p) in R_.items()},"zonen":{k:{"typ":t_,"addon":False,"punkt":ue(q)} for k,(q,t_) in zones.items()}},open(f"{ROOT}/export/{NAME}_npc_wege.json","w"),indent=1)
+    json.dump({"hinweis":"Unreal-Koordinaten in cm, Punkte liegen auf dem Boden.","wege":{k:{"typ":t_,"addon":False,"punkte":[ue(q) for q in p]} for k,(t_,p) in R_.items()},"zonen":{k:{"typ":t_,"addon":False,"punkt":ue(q)} for k,(q,t_) in zones.items()},"ablauf":ABLAUF,"warteschlangen":SCHLANGEN,"tueren":TUEREN},open(f"{ROOT}/export/{NAME}_npc_wege.json","w"),indent=1)
 used_fern=set()
 def finish(cams,sun=(48,0,-35)):
     global OBJ

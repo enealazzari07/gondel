@@ -13,7 +13,7 @@ Q=[(-7.9,-33.4,-6.5),(7.9,-33.4,-6.5),(7.9,-30.15,F+GRUBE-.01),(-7.9,-30.15,F+GR
 b.wall((8,-15.8,F),Y,X,15.8,5.2,.35,[(.8,3.4,0,2.7,(1,1),TU)],mat="M_StahlDunkel",inner="M_Sichtbeton"); b.wall((8,0,F),-X,Y,16,5.2,.35,[],mat="M_Sichtbeton",inner="M_Lamellen")
 b.floor(-8,8,-30,0,-.14,.66,"M_Beton","M_Sichtbeton",side="M_Sichtbeton"); b.box((-7.65,-13,C-.12),(7.65,-.35,C-.0),"M_Decke")
 for y in range(-29,0,4): b.beam((-7.65,y,C-.02),(7.65,y,C-.02),.35,.5,"M_Sichtbeton") if y<-13 else None
-b.door((-8.42,-8,F),-Y,-X,3,2.7,t=.30); b.door((8,-15,F),Y,X,2.6,2.7,t=.35)
+schiebetuer(b,1,(-8.42,-8,F),-Y,-X,3,2.7,.30); schiebetuer(b,2,(8,-15,F),Y,X,2.6,2.7,.35)
 # glass wedge after the reference: grows out of the slope, front leans outwards, roof falls back to the plateau
 fd=part("SM_Berg_Fassadendetails",ST); VT,ZV,ZH,ZU=33.6,5.0,.30,-7.2; GH=[1.2,6.25,8.9]
 SEITE=[(0,0),(30.95,0),(VT,ZV-ZU),(0,ZH-ZU)]
@@ -36,10 +36,10 @@ VPZ=.05; belag(ho,[(-32,0.02),(13,0.02),(13,7),(-32,7)],VPZ); belag(ho,[(-26.45,
 # ---- sunken entrance court on the left, broad stairs to the plateau
 X0,X1,Y0,Y1=-26.,-8.45,-13.,-3.
 [platten(ho,(0,0,F-.03),X,Y,Z,q,.8,.4,.006,.03,.004,"M_Pflaster",None,.5,.0012,.0012) for q in ([(X0-.45,Y0-.45),(X1,Y0-.45),(X1,-6),(X0-.45,-6)],[(8.45,-15.4),(12,-15.4),(12,-12.2),(8.45,-12.2)])]; ho.floor(X0-.45,X1,Y0-.45,-6,F-.03,.3,"M_Fuge","M_Beton",side="M_Sichtbeton"); ho.floor(-8.5,-8,-11,-8,F,.3,"M_Stahl","M_Beton")
-S0,S1_=-20.2,-16.6                                                           # straight stair between concrete cheeks, dark recesses on both sides
+S0,S1_=-20.2,-16.6; GTY=-11.4                                                           # straight stair between concrete cheeks, dark recesses on both sides
 for ea,eb in ((X0-.45,S0-.3),(S1_+.3,X1)):
     m=(ea+eb)/2; ho.wall((ea,-6,F),X,-Y,eb-ea,5.98,.35,[(m-ea-1.3,m-ea+1.3,0,2.9,(1,1),TU)],mat="M_Sichtbeton",inner="M_Schwarz"); ho.box((ea,-3.4,F),(eb,-2.55,-.02),"M_Schwarz"); ho.box((ea,-6,-.35),(eb,-2.55,-.0),"M_Sichtbeton"); ho.col_box((ea,-6,-.35),(eb,-2.55,0)); ho.col_box((ea,-3.4,F),(eb,-2.55,0)); ho.box((ea,-5.6,F),(eb,-3.4,F+.01),"M_Schwarz"); ho.window((m-1.3,-5.55,F),X,Z,-Y,(0,2.6,0,2.9),(2,1),"M_GlasDunkel",depth=0,fw=.07); ho.col_box((m-1.3,-5.6,F),(m+1.3,-5.5,F+2.9)); ho.rail([(ea+.1,-5.85,0),(eb-.1,-5.85,0)],1.1,"M_Stahl",1.6,5)
-for x in (S0-.3,S1_): ho.slab([(x,-13.0,F-.3),(x,-2.55,F-.3),(x,-2.55,.12),(x,-3.2,.12),(x,-13.0,F+.25)],(.3,0,0),"M_Sichtbeton"); ho.col_pts([(x+d,y,z) for d in (0,.3) for y,z in ((-13,F-.3),(-2.55,F-.3),(-2.55,.12),(-13,F+.25))])
+for x in (S0-.3,S1_): ho.slab([(x,-12.7,F-.3),(x,-2.55,F-.3),(x,-2.55,.12),(x,-3.2,.12),(x,-12.7,F+.25)],(.3,0,0),"M_Sichtbeton"); ho.col_pts([(x+d,y,z) for d in (0,.3) for y,z in ((-12.7,F-.3),(-2.55,F-.3),(-2.55,.12),(-12.7,F+.25))])
 ho.M=Matrix.Translation(((S0+S1_)/2,0,0))@Matrix.Rotation(pi/2,4,"Z"); ho.stairs(-12.8,-2.55,-1.8,1.8,F,0,"M_Sichtbeton"); ho.M=Matrix()
 bench(ho,-13.4,-6.5,F,2.) if False else None; binn(ho,-15.6,-6.4,F); lamp(ho,-25.6,-12.6,F,3.4,.5)
 ho.box((-8.95,-11.2,F+2.78),(-8.46,-7.8,F+2.9),"M_StahlDunkel")
@@ -49,13 +49,22 @@ ho.floor(A0,A1,-15.4,-1.9,F-.03,.3,"M_Fuge","M_Beton",side="M_Sichtbeton"); ho.f
 ho.M=Matrix.Translation(((A0+A1)/2,0,0))@Matrix.Rotation(pi/2,4,"Z"); ho.stairs(-12.2,-1.9,-1.65,1.65,F,0,"M_Sichtbeton"); ho.M=Matrix()
 ho.box((A1+.02,-15.85,-7),(A1+.45,-1.9,.0),"M_Beton"); ho.box((A0,-15.85,-7),(A1+.45,-15.42,-.6),"M_Beton"); bruchstein(ho,(A1+.02,-1.9,0),-Y,-X,[(0,-6),(13.5,-6),(13.5,-.02),(0,-.02)]); bruchstein(ho,(A1,-15.42,0),-X,Y,[(0,-6),(3.55,-6),(3.55,-.62),(0,-.62)]); ho.col_box((A1,-15.85,-7),(A1+.45,-1.9,0)); ho.col_box((A0,-15.85,-7),(A1+.45,-15.4,-.6)); ho.box((A0,-1.95,-7),(A1+.45,-1.85,-.02),"M_Sichtbeton")
 ho.rail([(A1+.2,-15.6,-.0),(A1+.2,-2,0)],1.1,"M_Stahl",2,4); ho.rail([(A0+.2,-15.6,-.6),(A1+.2,-15.6,-.6)],1.1,"M_Stahl",2,4)
+ho.slab([(5.3,-30.18,F),(7.2,-30.18,F),(7.2,-31.9,F-.41),(5.3,-31.9,F-.41)],(0,0,-.05),"M_Verzinkt"); ho.col_pts([(x,y,z+d) for x in (5.3,7.2) for y,z in ((-30.18,F),(-31.9,F-.41)) for d in (0,-.05)])      # wedge over the sill towards the piste
 # ---- fit-out hall
 OT=Matrix.Translation((0,-30,0))@Matrix.Rotation(pi/2,4,"Z"); inn.M=OT; fahrspur(inn,F,abzweig=True); inn.M=Matrix()
 te=part("SM_Berg_Seilbahntechnik",TE); te.M=OT; spurtechnik(te,F,C-.05,gef=.12,abzweig=True); te.M=Matrix()
-inn.M=Matrix.Translation((0,-12.2,0))@Matrix.Rotation(pi/2,4,"Z"); gates(inn,0,(2.0,3.1,4.2,5.3),F); inn.M=Matrix(); inn.rail([(-1.9,-12.2,F),(1.3,-12.2,F)],1.1,"M_Stahl",1.5,3); inn.rail([(-7.6,-12.2,F),(-5.4,-12.2,F)],1.1,"M_Stahl",1.2,3)
+inn.M=Matrix.Translation((0,GTY,0))@Matrix.Rotation(pi/2,4,"Z"); gates(inn,0,(2.0,3.1,4.2,5.3),F); inn.M=Matrix(); inn.rail([(-1.9,GTY,F),(1.25,GTY,F)],1.1,"M_Stahl",1.5,3); inn.rail([(-5.95,GTY,F),(-5.4,GTY,F)],1.1,"M_Stahl",1.2,3); schwenktor(inn,"Schwenktor",(-7.35,GTY),X,1.25,F)
+# waiting lines: tickets, turnstiles, two lanes to the cabins; the exit lies on the other side of the ramp trench with its own door
+sp=part("SM_Berg_Absperrung",ST); le=part("SM_Berg_Leitlinien",ST); wg=part("SM_Berg_Wegweiser",ST)
+for q_ in ([(-5.9,-5.4),(-.6,-5.4)],[(-5.9,-10.9),(-5.9,-8.45),(-5.9,-6.35),(-.05,-6.35)],[(-4.75,-7.4),(1.1,-7.4)],[(-5.9,-8.45),(-.05,-8.45)],[(-4.75,-9.5),(1.1,-9.5)],[(-5.7,-14.),(-5.7,-19.4)],[(-6.85,-14.),(-6.85,-19.4)]): gurt(sp,q_,F)
+matte(inn,(-7.75,-10.9,F),Y,X,2.8,1.5) ; matte(inn,(7.5,-14.9,F),Y,-X,2.4,1.5)
+leitlinie(le,[(-6.05,-9.5),(-6.45,-9.5),(-6.45,-5.85),(-6.0,-5.85)],F,(0,0)) if 0 else leitlinie(le,[(-6.4,-9.0),(-6.4,-5.0)],F); leitlinie(le,[(5.6,-19.8),(5.9,-16.2),(6.35,-13.8)],F)
+tafel(wg,(-6.25,-6.9,F+2.75),-Y,"DOWNHILL","auf",C); tafel(wg,(-3.65,GTY,F+2.75),Y,"DOWNHILL","auf",C); tafel(wg,(6.2,-16.6,F+2.75),-Y,"EXIT","auf",C); tafel(wg,(7.35,-13.7,F+2.98),-X,"EXIT","auf"); plakat(wg,7.1,-17.6,F,-Y,"EXIT"); plakat(wg,-14.2,-5.55-.75,F,-Y,"DOWNHILL") if 0 else plakat(wg,-10.6,-7.2,F,(-.8,-.6,0),"DOWNHILL")
+feuerloescher(inn,(7.65,-11.2,F),-X); defibrillator(inn,(7.65,-10.4,F),-X); deckenteile(inn,[(x,y) for x in (-6.9,-2.5,2.5) for y in (-3.3,-6.,-8.6,-11.)],C-.12)
+skistaender(ho,-12.2,-4.0,0,3.,0.,[(1,1),(3,-1),(4,1),(6,1),(9,-1),(11,1)]) if 0 else skistaender(ho,-14.8,1.2,VPZ,3.,0.,[(1,1),(3,-1),(4,1),(6,1),(9,-1),(11,1)]); hecke(ho,-22.6,.6,VPZ,3.); hecke(ho,-26.2,.6,VPZ,3.)
 counter(inn,-3.6,1.0,-3.0,-2.2,F,-1,2); inn.screen(0,(0,-.45,F+2.4),-Y,1.4); inn.screen(1,(2,-.45,F+2.4),-Y,1.4); sg.sign("TI",(1,-3.1,F+3.1),-Y,2.4)
 bench(inn,5.8,-4.2,F,2.4,1); bench(inn,5.8,-7.2,F,2.4,1); binn(inn,-5.4,-.75,F); kubus(inn,4.6,-2.6,7.6,-.4,F,2.6,(6.05,)); sg.sign("WC",(6.05,-2.7,F+2.35),-Y,1.2)
-inn.box((4.95,-15.9,F),(7.6,-15.8,F+.01),"M_Gelb"); leitstand(inn,-7.7,-5.3,-18.4,-15.6,F,-1,"SM_Berg")
+inn.box((4.95,-15.9,F),(7.6,-15.8,F+.01),"M_Gelb"); leitstand(inn,-7.7,-5.3,-29.5,-26.7,F,1,"SM_Berg")
 for y in (-2,-4.6,-7.2,-9.8,-12.2):
     for x in (-5,0,5): strip(inn,x,y,C-.12,2.4)
 for y in range(-28,-14,4):
@@ -142,15 +151,36 @@ sz=part("SM_Berg_Einfahrtsstuetze",TE); sz.M=OT@Matrix.Translation((STX,0,0)); K
 sl=part("SM_Berg_Seil",TE); sl.M=OT; [seil(sl,[(x,s_*2.9,F+SEIL+steig(x)) for x in (0,STX+3.2,*(STX+3-.25*k for k in range(25)),STX-3.2,-46,-90)]) for s_ in (-1,1)]; sl.M=Matrix()
 B_=bahn(F,0.,steig); gondeln(B_,OT,4,[(zeit(B_,6.6,1),1.),(zeit(B_,6.0,-1),1.),(zeit(B_,-6.5,1),0.),(zeit(B_,-27.,-1),0.)])
 exec(open(ROOT+"/garagierung.py",encoding="utf8").read())
+# building services and close-up details
+ht=part("SM_Berg_Haustechnik",ST); luftrohr(ht,(-7.05,-12.8),(-7.05,-.7),C-.50,C-.12,.17); kabelbahn(ht,(7.35,-12.8),(7.35,-.6),C-.42,C-.12); uhr(ht,(-1.3,-.38,F+3.35),-Y,.32)
+z1=zone("Tickets"); thekendetails(z1,-3.6,1.0,-3.0,-2.2,F,-1,2); prospekt(z1,-4.35,-.72,F,pi); pflanze(z1,-6.9,-.95,F,1.7); [handschuh(z1,-.9+i*.13,-2.88,F+1.066,.5+i) for i in range(2)]; [steckdose(z1,(x,-.35,F+.32),-Y) for x in (-4.9,.6)]; becher(z1,-3.0,-2.87,F+1.066)
+z2=zone("Baenke"); rucksack(z2,5.78,-3.5,F+.45,1.6,"M_Orange"); helm(z2,5.8,-4.5,F+.455,"M_Weiss",1.); becher(z2,5.8,-6.5,F+.455); buch(z2,5.8,-7.4,F+.455,.21,.29,.004,"M_WegBlau",1.2); handschuh(z2,5.8,-7.9,F+.45,.4); pflanze(z2,7.2,-9.2,F,1.7); sockel(z2,(7.65,-12.2),(7.65,-.5),-X,F); [steckdose(z2,(7.638,y,F+.32),-X) for y in (-5.7,-8.3,-11.8)]
+z3=zone("Bahnsteig"); streukiste(z3,7.0,-28.6,F,pi/2); stiel(z3,(7.6,-27.7,F),-X,"besen"); stiel(z3,(7.6,-27.2,F),-X,"schaufel"); handschuh(z3,5.4,-24.6,F,2.); pflanze(z3,-7.35,-21.2,F,1.5)
 # ---- routes. Cabin lanes at x=-2.9 (boarding) and x=2.9 (leaving)
 ab=[(3.4,-23,F),(5.3,-23,F)]
-ROUTES={"EINGANG_Plateau_Tickets":("EINGANG",[(-18.4,6,h(-18.4,6)),(-18.4,-2.55,0),(-18.4,-12.8,F),(-14,-12.4,F),(-9.6,-9.4,F),(-6.6,-9.2,F),(-2.6,-5.2,F),(0,-3.9,F)]),
- "EINSTIEG_zur_Gondel":("EINSTIEG",[(-.4,-3.9,F),(-3.65,-8,F),(-3.65,-14.0,F),(-4.55,-15.2,F),(-4.75,-19.0,F),(-6.1,-20.5,F),(-6.1,-23,F),(-3.4,-23,F)]),
+GX=[-2.55,-3.65,-4.75]; TK=[-2.45,-.15]; w_=lambda *q:[(a,b,F) for a,b in q]
+Q_T=[(-7.35,-7.9),(-7.35,-4.85),(-3.9,-4.85)]; Q_D=[(-5.4,-5.87),(.5,-5.87),(.5,-6.875),(-5.3,-6.875),(-5.3,-7.925),(.5,-7.925),(.5,-8.975),(-5.3,-8.975),(-5.3,-9.9)]; Q_A,Q_B=[(-5.15,-14.),(-5.15,-19.4)],[(-6.28,-14.),(-6.28,-19.4)]
+schlange("TICKETS","WARTEN",Q_T,F,"SCHALTER_1..2",.85); schlange("DREHKREUZE","WARTEN",Q_D,F,"DREHKREUZ_1..3",.85); schlange("GONDEL_SPUR_A","WARTEN",Q_A,F,"GONDEL_EINSTIEG",.8,le); schlange("GONDEL_SPUR_B","WARTEN",Q_B,F,"GONDEL_EINSTIEG",.8,le)
+einsteigen("GONDEL_EINSTIEG",[(x,-21.5-i*.9) for x in (-4.85,-5.65) for i in range(5)],F,X,"Gondel, Platz SITZ_01..10",le)
+rein=w_((-9.6,-9.4),(-7.6,-9.4),(-6.5,-8.9))
+ROUTES={"EINGANG_Plateau":("EINGANG",[(-18.4,6,h(-18.4,6)),(-18.4,-2.55,0),(-18.4,-13.05,F),(-15.4,-13.05,F),(-14,-12.4,F)]+rein),
+ "SCHLANGE_Tickets":("WARTEN",w_((-6.5,-8.9),*Q_T)),
+ **{f"SCHALTER_{i+1}_hin":("EINGANG",w_((-3.9,-4.85),(x-.4 if i==0 else -1.2,-4.55),(x,-3.75))) for i,x in enumerate(TK)},
+ **{f"SCHALTER_{i+1}_zur_Schlange":("EINSTIEG",w_((x,-3.75),(x+.5,-4.5),(.55,-4.6),(.5,-5.87))) for i,x in enumerate(TK)},
+ "MIT_TICKET_zur_Schlange":("EINSTIEG",w_((-6.5,-8.9),(-6.4,-6.1),(-5.4,-5.87))),
+ "SCHLANGE_Drehkreuze":("WARTEN",w_(*Q_D)),
+ **{f"DREHKREUZ_{i+1}":("EINSTIEG",w_((-5.3,-9.9),(x,-10.35),(x,-12.55),*([] if i==2 else [(-4.4,-12.75)]),*([(-5.15,-14.)] if i!=1 else [(-5.6,-13.3),(-6.28,-14.)]))) for i,x in enumerate(GX)},
+ "EINSTIEG_Spur_A":("EINSTIEG",w_(*Q_A,(-5.1,-22),(-4.85,-23.3),(-3.4,-23.3))),"EINSTIEG_Spur_B":("EINSTIEG",w_(*Q_B,(-5.8,-22),(-5.2,-23.3),(-3.4,-23.3))),
+ "BREITER_DURCHGANG":("EINSTIEG",w_((-6.5,-8.9),(-6.73,-10.4),(-6.73,-12.6),(-6.28,-14.))),
  "AUSGANG_1_Treppe_Plateau":("AUSGANG",ab+[(5.9,-16.2,F),(6.6,-13.8,F),(9.6,-13.8,F),(10.2,-12.2,F),(10.2,-1.9,0),(10.2,2,0),(10.2,9,h(10.2,9))]),
  "AUSGANG_2_Piste":("AUSGANG",ab+[(6.2,-25,F),(6.3,-30.15,F),(6.3,-33.4,-6.5),(8.5,-37,h(8.5,-37)),(12,-46,h(12,-46))]),
- "PERSONAL_Hof_zur_Garage":("EINGANG",[(-10.5,-9.6,F),(-14,-12.8,F),(-17,-13.3,F),(-22,-12.8,F),(-24.6,-11.4,F),(-27.35,-11.4,F)]),
+ "PERSONAL_Hof_zur_Garage":("PERSONAL",[(-10.5,-9.6,F),(-14,-12.8,F),(-16,-13.05,F),(-21,-13.05,F),(-22,-12.8,F),(-24.6,-11.4,F),(-27.35,-11.4,F)]),
  "FAHRZEUG_Ausfahrt_Tor2":("FAHRZEUG",[(G0+10.25,-10.5,F),(G0+10.25,-22,F),(G0+10.25,-36,RZ(-36)),(G0+10.25,-52,h(G0+10.25,-52))])}
-ZO={"GONDEL_EINSTIEG":((-3.4,-23,F),"EINSTIEG"),"GONDEL_AUSSTIEG":((3.4,-23,F),"AUSGANG"),"EINGANG":((-8.2,-9.2,F),"EINGANG"),"AUSGANG_1":((10.2,-1.9,0),"AUSGANG"),"AUSGANG_2_PISTE":((6.3,-30,F),"AUSGANG"),"TICKETS":((0,-3.9,F),"WARTEN"),"DREHKREUZE":((-3.65,-12.2,F),"WARTEN"),"GARAGE_TOR_1":((G0+3.65,-22,F),"FAHRZEUG"),"GARAGE_TOR_2":((G0+10.25,-22,F),"FAHRZEUG"),"GARAGE_TOR_3":((G0+16.85,-22,F),"FAHRZEUG"),"SEILBAHN_ANSCHLUSS":((0,-30,F),"TECHNIK")}
+ABLAUF+=[dict(schritt=i+1,name=n_,schlange=s_,wege=list(r_),regel=t_) for i,(n_,s_,r_,t_) in enumerate((
+ ("Ankommen",None,["EINGANG_Plateau"],"durch SCHIEBETUER_1"),("Ticket kaufen","TICKETS",["SCHLANGE_Tickets"]+[q for q in ROUTES if q.startswith("SCHALTER")],"hinten anstellen, an den ersten freien Schalter; mit Ticket Schritt ueberspringen: MIT_TICKET_zur_Schlange"),
+ ("Drehkreuz","DREHKREUZE",["SCHLANGE_Drehkreuze","DREHKREUZ_1","DREHKREUZ_2","DREHKREUZ_3"],"Drehkreuz 1 und 3 fuehren in Spur A, 2 in Spur B; mit Kinderwagen oder Rollstuhl BREITER_DURCHGANG"),
+ ("Auf Gondel warten","GONDEL_SPUR_A",["EINSTIEG_Spur_A","EINSTIEG_Spur_B"],"beide Spuren abwechselnd leeren, hoechstens 10 Personen je Gondel, danach Plaetze GONDEL_EINSTIEG"),("Aussteigen und gehen",None,["AUSGANG_1_Treppe_Plateau","AUSGANG_2_Piste"],"durch SCHIEBETUER_2 oder zur Piste, nie durch die Drehkreuze zurueck")))]
+ZO={"GONDEL_EINSTIEG":((-3.4,-23,F),"EINSTIEG"),"GONDEL_AUSSTIEG":((3.4,-23,F),"AUSGANG"),"EINGANG":((-8.2,-9.2,F),"EINGANG"),"AUSGANG_1":((10.2,-1.9,0),"AUSGANG"),"AUSGANG_2_PISTE":((6.3,-30,F),"AUSGANG"),**{f"SCHALTER_{i+1}":((x,-3.75,F),"WARTEN") for i,x in enumerate(TK)},**{f"DREHKREUZ_{i+1}":((x,GTY,F),"WARTEN") for i,x in enumerate(GX)},"GARAGE_TOR_1":((G0+3.65,-22,F),"FAHRZEUG"),"GARAGE_TOR_2":((G0+10.25,-22,F),"FAHRZEUG"),"GARAGE_TOR_3":((G0+16.85,-22,F),"FAHRZEUG"),"SEILBAHN_ANSCHLUSS":((0,-30,F),"TECHNIK")}
 routes(ROUTES,"SM_Berg_Wegmarkierung",ST,ZO)
-CAMS=[("Innen_Berg_Theke",(-5.2,-6.4,F+1.75),(-1.2,-2.6,F+.65),24),("Innen_Berg_Bank",(3.4,-2.9,F+1.3),(5.9,-4.4,F+.4),28),("Innen_Berg_Werkbank",(-38.9,-7.7,F+1.75),(-37.7,-4.4,F+1.2),24),("Innen_Berg_Andocken",(3.55,4.1,-9.15),(2.45,5.6,-8.35),34),("Berg_Mastkopf",(8.5,-47,1.2),(.6,-40,-1.2),30),("Innen_Berg_Antrieb",(1.7,-19.6,-3.1),(.2,-14.0,-1.55),24),("Innen_Berg_Garagierung",(-22.3,3.6,-8.9),(-5,17.5,-10.7),17),("Innen_Berg_Gleise",(4.3,22.5,-9.5),(-9,9.0,-10.6),18),("Innen_Berg_Weiche",(4.9,-13.2,-3.5),(2.3,-16.6,-2.0),24),("Innen_Berg_Weiche_unten",(1.2,3.6,-9.4),(2.4,6.2,-8.0),26),("Innen_Berg_Rampe",(6.9,-3.4,-3.4),(1.6,-13.5,-5.6),20),("Innen_Berg_Leitstand",(-5.55,-15.95,-3.95),(-7.0,-18.0,-5.05),15),("Innen_Berg_Stuhl",(-7.45,-16.2,-4.5),(-6.35,-17.1,-5.3),24),("Innen_Berg_Leitstand_aussen",(-3.2,-14.2,-4.2),(-6.2,-17.0,-4.8),24),("Innen_Berg_Einstieg",(6.9,-14.0,-4.2),(1.4,-25,-4.4),20),("Berg_Keil",(-34,-62,1.5),(-2,-22,-1.0),30),("Berg_Tore",(-47.5,-33.5,-5.2),(-36,-21,-3.4),24),("Berg_Vorlage",(-16.29,-57.06,9.25),(-16.29+.398*50,-57.06+.848*50,9.25-.350*50),31.65,516/387),("Berg_Garage",(-52,-58,3),(-33,-20,-3.2),30),("Berg_Gesamt",(-22,-80,19),(-19,-14,-3),30),("Berg_Portal",(-13,-47,-4.6),(0,-24,-3.0),24),("Berg_Eingang",(-29,9,7),(-13,-8,-4),24),("Innen_Berg_Halle",(6.8,-3.6,-3.9),(-2,-24,-4.4),19),("Innen_Berg_Garage",(-28.4,-19.6,-3.9),(-42,-7,-4.5),20),("Innen_Berg_Regal",(-42.6,-8.6,-4.5),(-44.6,-4.8,-4.9),26)]; SUN=(38,0,-40)
+CAMS=[("Innen_Berg_Nah_Theke",(-4.6,-1.0,F+1.8),(-1.6,-2.6,F+.8),22),("Berg_Schiebetuer",(-13.6,-11.2,F+1.7),(-8.4,-9.2,F+1.5),24),("Innen_Berg_Warten",(1.0,-3.9,F+2.5),(-4.6,-9.6,F+.7),20),("Innen_Berg_Ausgang",(5.6,-21.5,F+1.7),(6.9,-13.6,F+1.5),20),("Innen_Berg_Spuren",(-6.2,-12.4,F+2.0),(-5.2,-24,F+.8),20),("Innen_Berg_Theke",(-5.2,-6.4,F+1.75),(-1.2,-2.6,F+.65),24),("Innen_Berg_Bank",(3.4,-2.9,F+1.3),(5.9,-4.4,F+.4),28),("Innen_Berg_Werkbank",(-38.9,-7.7,F+1.75),(-37.7,-4.4,F+1.2),24),("Innen_Berg_Andocken",(3.55,4.1,-9.15),(2.45,5.6,-8.35),34),("Berg_Mastkopf",(8.5,-47,1.2),(.6,-40,-1.2),30),("Innen_Berg_Antrieb",(1.7,-19.6,-3.1),(.2,-14.0,-1.55),24),("Innen_Berg_Garagierung",(-22.3,3.6,-8.9),(-5,17.5,-10.7),17),("Innen_Berg_Gleise",(4.3,22.5,-9.5),(-9,9.0,-10.6),18),("Innen_Berg_Weiche",(4.9,-13.2,-3.5),(2.3,-16.6,-2.0),24),("Innen_Berg_Weiche_unten",(1.2,3.6,-9.4),(2.4,6.2,-8.0),26),("Innen_Berg_Rampe",(6.9,-3.4,-3.4),(1.6,-13.5,-5.6),20),("Innen_Berg_Leitstand",(-5.55,-29.15,-3.95),(-7.0,-27.1,-5.05),15),("Innen_Berg_Stuhl",(-7.45,-28.9,-4.5),(-6.35,-28.0,-5.3),24),("Innen_Berg_Leitstand_aussen",(-4.9,-23.4,-4.2),(-6.6,-28.1,-4.8),24),("Innen_Berg_Einstieg",(6.9,-14.0,-4.2),(1.4,-25,-4.4),20),("Berg_Keil",(-34,-62,1.5),(-2,-22,-1.0),30),("Berg_Tore",(-47.5,-33.5,-5.2),(-36,-21,-3.4),24),("Berg_Vorlage",(-16.29,-57.06,9.25),(-16.29+.398*50,-57.06+.848*50,9.25-.350*50),31.65,516/387),("Berg_Garage",(-52,-58,3),(-33,-20,-3.2),30),("Berg_Gesamt",(-22,-80,19),(-19,-14,-3),30),("Berg_Portal",(-13,-47,-4.6),(0,-24,-3.0),24),("Berg_Eingang",(-29,9,7),(-13,-8,-4),24),("Innen_Berg_Halle",(6.8,-3.6,-3.9),(-2,-24,-4.4),19),("Innen_Berg_Garage",(-28.4,-19.6,-3.9),(-42,-7,-4.5),20),("Innen_Berg_Regal",(-42.6,-8.6,-4.5),(-44.6,-4.8,-4.9),26)]; SUN=(38,0,-40)
 LOOK=dict(sonne=4.8,weich=.01,farbe=(1,.96,.90),wolken=(.4,2.2,0),horizont=(.76,.84,.94),zenit=(.10,.25,.60),w0=.50,himmel=1.05,belichtung=-.05,kontrast="AgX - Medium High Contrast",dunst=[2500,.90,.91,.90])

@@ -175,10 +175,10 @@ def seilbahn(ST,G):
             D.sort(key=lambda a:a[0]); spur(t_,[(0.,D[-1][1])]+D+[(T,D[-1][1])])
     x=EA.spawn_actor_from_class(unreal.LevelSequenceActor,unreal.Vector(0,0,0)); x.set_actor_label("Gondelbahn_Fahrt"); x.set_folder_path("Gondeln"); x.set_sequence(q); st=x.get_editor_property("playback_settings"); st.set_editor_property("auto_play",True); lc=st.get_editor_property("loop_count"); lc.set_editor_property("value",-1); st.set_editor_property("loop_count",lc); x.set_editor_property("playback_settings",st)
     EAL.save_loaded_asset(q)
-GONDEL={}; STUETZE={}
+GONDEL={}; STUETZE={}; NAH_CM=2200                                                                           # interior details appear within 22 m
 for ST in STATIONEN:
     oh=ST=="Gondel"; kit=ST=="Stuetzen"; S,W,PK,MESH=lade(ST+"_station"),dict(wege={},zonen={}) if oh or kit else lade(ST+"_npc_wege"),dict(slots=[]) if oh or kit else lade(ST+"_parkplatz"),{}; FERN={}; NAMES=sorted(list(S["teile"])+list(S["instanzen"]),key=len,reverse=True)
-    for k in ("Station","Technik","Umgebung"):
+    for k in ("Station","Technik","Umgebung","Innendetail"):
         if os.path.exists(f"{ROOT}/export/{ST}_{k}.fbx"): task(f"{ROOT}/export/{ST}_{k}.fbx",f"{DST}/{ST}/{k}",o)
     for p in EAL.list_assets(f"{DST}/{ST}",True,False):
         a=EAL.load_asset(p)
@@ -215,9 +215,9 @@ for ST in STATIONEN:
         if n not in MESH: unreal.log_error("CSG Mesh fehlt "+n); continue
         x=EA.spawn_actor_from_object(MESH[n],unreal.Vector(*s["ort"]),drehung(s["rot"]) if s["rot"] else unreal.Rotator(0,0,0)); x.set_actor_label(n); x.set_folder_path("Beweglich" if s["bewegung"] else s["paket"]); x.tags=[ST,s["paket"]]
         if "Wegmarkierung" in n: x.set_actor_hidden_in_game(True); x.set_is_temporarily_hidden_in_editor(True)
-        weg=next((v for k,v in (("Drehkreuz",6000),("Leitstand",5000),("Fassadendetails",12000),("Einrichtung",16000),("Markierung",22000),("Ausstattung",22000)) if k in n),0)
+        weg=next((v for k,v in (("_Nah_",NAH_CM),("Drehkreuz",6000),("Leitstand",5000),("Fassadendetails",12000),("Einrichtung",16000),("Markierung",22000),("Leitlinien",5000),("Absperrung",9000),("Ausstattung",22000)) if k in n),0)
         if weg: x.static_mesh_component.set_cull_distance(weg)
-        if s["bewegung"]: x.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE); g=n.replace("SM_",""); g=g.replace("_Glas",""); g=g.rsplit("_",1)[0] if "Garagentor" in g or "Weiche" in g else g; GR.setdefault(g,[]).append((x,s["bewegung"]))
+        if s["bewegung"]: x.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE); g=n.replace("SM_",""); g=g.replace("_Glas",""); g=g.rsplit("_",1)[0] if "Garagentor" in g or "Weiche" in g or "Schiebetuer" in g else g; GR.setdefault(g,[]).append((x,s["bewegung"]))
     if kit: STUETZE=dict(MESH)
     BAU={}
     for a in S.get("aufbau") or []:                                                                          # sheave batteries and rockers: shared meshes, rockers hang on their battery
@@ -225,7 +225,7 @@ for ST in STATIONEN:
         x=EA.spawn_actor_from_object(STUETZE[a["mesh"]],unreal.Vector(*a["lage"][:3]),drehung(a["lage"][3:])); x.set_actor_label(a["name"]); x.set_folder_path("Stuetze"); x.tags=[ST,"ROLLEN"]; x.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE); BAU[a["name"]]=x
         if a["eltern"] in BAU: KW=unreal.AttachmentRule.KEEP_WORLD; x.attach_to_actor(BAU[a["eltern"]],"",KW,KW,KW,False)
         if a["bewegung"]: GR.setdefault(a["name"].rsplit("_",1)[0],[]).append((x,a["bewegung"]))
-    for g,t in GR.items(): versuch(lambda:sequenz(ST,g,t,1. if "Drehkreuz" in g else 1.5 if "Tuer" in g else 4.5 if "Weiche" in g else 2.5 if "Schranke" in g else 8.),"Sequenz "+g)
+    for g,t in GR.items(): versuch(lambda:sequenz(ST,g,t,1. if "Drehkreuz" in g else 1.6 if "Schiebetuer" in g or "Schwenktor" in g else 1.5 if "Tuer" in g else 4.5 if "Weiche" in g else 2.5 if "Schranke" in g else 8.),"Sequenz "+g)
     w=unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     for n,L in S["instanzen"].items():                                                                       # roof grass as foliage
         if n not in MESH: continue
@@ -239,6 +239,9 @@ for ST in STATIONEN:
     for k,q in PK.get("fahrspur",{}).items(): [ziel(p,f"SPUR_{k}_{i:02d}","Parkplatz/Fahrspur",["SPUR",k,i]) for i,p in enumerate(q)]
     for k,q in W["wege"].items(): [ziel(p,f"WP_{k}_{i:02d}","NPC/"+k,[k,q["typ"],i]) for i,p in enumerate(q["punkte"])]
     for k,z in W["zonen"].items(): ziel(z["punkt"],"ZONE_"+k,"NPC/Zonen",["ZONE",z["typ"],k])
+    for k,s in W.get("warteschlangen",{}).items(): [ziel(q["punkt"],f"QUEUE_{k}_{q['nr']:02d}","NPC/Warteschlangen/"+k,["QUEUE",k,q["nr"],"FREI"],q["yaw"]) for q in s["plaetze"]]
+    for k,t in W.get("tueren",{}).items():                                                                   # trigger boxes for sliding doors and swing gates; the tag names the sequence to play
+        x=EA.spawn_actor_from_class(unreal.TriggerBox,unreal.Vector(*t["ausloeser"]["mitte"]),unreal.Rotator(0,0,t["yaw"])); x.set_actor_label("TRIGGER_"+k); x.set_folder_path("NPC/Tueren"); x.tags=["TUER",k,t["sequenz"],t["zustand"].upper()]; versuch(lambda:x.collision_component.set_box_extent(unreal.Vector(*[c/2 for c in t["ausloeser"]["groesse"]])),"Ausloeser "+k)
     S["gondeln"] and versuch(lambda:seilbahn(ST,S["gondeln"]),"Gondelbahn")
     GA=S.get("garagierung") or dict(gleise=[],plaetze=[])                                                    # garage: track points, parking places, a few parked cabins
     for g in GA["gleise"]: [ziel(q[:3],f"GLEIS_{g['id']}_{i:03d}","Garagierung/Gleis_"+str(g["id"]),["GLEIS",g["id"],i],q[3]) for i,q in enumerate(g["punkte"])]
@@ -258,5 +261,13 @@ for ST in STATIONEN:
     v=EA.spawn_actor_from_class(unreal.PostProcessVolume,unreal.Vector(0,0,0)); v.set_folder_path("Licht"); v.set_editor_property("unbound",True); ps=v.get_editor_property("settings")
     for k,q in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL,auto_exposure_apply_physical_camera_exposure=False,auto_exposure_bias=1.,dynamic_global_illumination_method=unreal.DynamicGlobalIlluminationMethod.LUMEN,reflection_method=unreal.ReflectionMethod.LUMEN,lumen_reflection_quality=1.,lumen_scene_detail=1.,lumen_final_gather_quality=1.,lumen_max_reflection_bounces=1,lumen_front_layer_translucency_reflections=True).items(): versuch(lambda:(ps.set_editor_property("override_"+k,True),ps.set_editor_property(k,q)),k)
     v.set_editor_property("settings",ps)
-    LV.save_current_level(); unreal.log(f"CSG FERTIG {ST}: {len(MESH)} von {len(NAMES)} Meshes, {len(PK['slots'])} Slots, {len(GR)} Bewegungen")
+    LV.save_current_level()
+    def nahlevel():                                                                                          # interior details in a streaming level of their own: can be loaded and unloaded by the game
+        A=[x for x in EA.get_all_level_actors() if "_Nah_" in x.get_actor_label()]; q=f"{DST}/L_{ST}_Innendetail"
+        if not A: return
+        sl=unreal.EditorLevelUtils.create_new_streaming_level(unreal.LevelStreamingDynamic,q,False)
+        if not sl: unreal.log_warning("CSG Innendetails bleiben im Hauptlevel, Sichtweite gilt trotzdem"); return
+        k=unreal.EditorLevelUtils.move_actors_to_level(A,sl,False,False); [versuch(lambda:sl.set_editor_property(e,True),e) for e in ("initially_loaded","initially_visible")]; LV.save_all_dirty_levels(); unreal.log(f"CSG FERTIG Innendetails {ST}: {k} von {len(A)} Zonen in {q}")
+    versuch(nahlevel,"Innendetails als eigenes Level")
+    unreal.log(f"CSG FERTIG {ST}: {len(MESH)} von {len(NAMES)} Meshes, {len(PK['slots'])} Slots, {len(GR)} Bewegungen")
 EAL.save_directory(DST,False,True); unreal.log(f"CSG FERTIG {len(M)} Materialien")

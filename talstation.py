@@ -6,7 +6,7 @@ S1,S2=(24,32.4,8.4,11.6),(41,49.4,1.6,4.4); TU="TUER"; KG="M_GlasKlar"
 [k.floor(*q_,F,.35,"M_Fliesen","M_Weiss",h_,"M_Weiss") for q_,h_ in (((0,17.05,.3,3.45),[]),((0,17.05,11.55,WY-.3),[]),((17.05,LX,.3,WY-.3),[S1,S2]))];      # the cabin lane is sunken, see fahrspur
 k.floor(0,LX,0,WY,8.3,.10,"M_Weiss","M_StahlDunkel",[S1,S2],"M_Weiss",col=False)
 fl=lambda a,b,c,d:[(a,-c),(a,-d),(b,-d),(b,-c)]
-platten(k,(0,0,8.2),X,-Y,-Z,fl(0,LX,0,WY),2.4,1.2,.012,.02,.003,"M_Alublech","M_Schwarz",0.,frei=[ccw(fl(*q_)) for q_ in ((12.9,37.1,1.3,13.3),S2)])      # soffit from single aluminium sheets
+[platten(k,(0,0,8.2),X,-Y,-Z,fl(*q_),2.4,1.2,.012,.02,.003,"M_Alublech","M_Schwarz",0.) for q_ in ((0,13,0,WY),(13,37,0,1.4),(13,37,13.2,WY),(37,S2[0],0,WY),(S2[0],S2[1],0,S2[2]),(S2[0],S2[1],S2[3],WY),(S2[1],LX,0,WY))]      # soffit from single aluminium sheets
 for i in range(17):
     for y in (.7,14.3):
         x=2.4+i*4.8; k.cyl((x,y,8.18),(x,y,8.165),.11,20,"M_StahlDunkel"); k.cyl((x,y,8.165),(x,y,8.160),.085,20,"M_LichtWeiss")
@@ -40,7 +40,7 @@ for x in (19.2,24.8): fd.cyl((x,.25,7.12),(x,.25,7.95),.018,14,"M_Stahl"); fd.cy
 fd.box((18.56,-.94,6.96),(25.44,-.90,7.14),"M_StahlDunkel"); [fd.box((x-.02,-.94,6.96),(x+.02,1.4,7.14),"M_StahlDunkel") for x in (18.58,25.42)]
 fd.box((19.9,.05,E+.002),(24.1,1.38,E+.006),"M_Schwarz"); [fd.box((19.95,.10+i*.05,E+.006),(24.05,.125+i*.05,E+.014),"M_Alublech") for i in range(25)]
 wandlampe(fd,(12.2,4.,E+2.5),-Y,-X); wandlampe(fd,(12.2,11.,E+2.5),-Y,-X)
-for x,y in ((33,.52),(18.2,14.45)): [fd.cyl((x+d,y,F+2.9),(x+d,y,C),.012,10,"M_Stahl") for d in (-.5,.5)]                # upper screens hang from the ceiling
+for x,y in ((18.2,14.45),): [fd.cyl((x+d,y,F+2.9),(x+d,y,C),.012,10,"M_Stahl") for d in (-.5,.5)]                # upper screens hang from the ceiling
 # ---- stilts: two leaning concrete blades at the valley end, round columns behind
 for y in (3.4,11.6):
     s=1 if y<7 else -1; Q=[(4.2,y-s*1.1,-1),(6.6,y-s*1.1,-1),(8.0,y,7.96),(3.6,y,7.96)]; pfeiler(st,(4.2,6.6,y-s*1.1),(3.6,8.0,y),s*.75,.12,7.96); st.box((4.0,min(y-s*1.25,y-s*.15),.12),(6.8,max(y-s*1.25,y-s*.15),.16),"M_StahlDunkel"); [(st.cyl((x_,y-s*1.65,.12),(x_,y-s*1.65,.135),.10,24,"M_Stahl"),st.cyl((x_,y-s*1.65,.135),(x_,y-s*1.65,.139),.075,24,"M_LichtWeiss")) for x_ in (4.7,6.1)]; st.col_pts([V(q)+Y*e for q in Q for e in (0,s*.75)])
@@ -54,9 +54,8 @@ fo.floor(FX0,FX1,FY0,FY1,E+.01,.3,"M_Fliesen","M_Beton"); fo.box((FX0,FY0,7.94),
 fo.wall((FX0,FY0,E),X,-Y,24,H,.18,[(.2,3.2,.1,3.8,(2,1),KG),(3.35,6.6,.1,3.8,(2,1),KG),(7.0,11.0,0,2.9,(1,1),TU),(7.0,11.0,3.0,3.8,(4,1),KG),(11.4,14.6,.1,3.8,(2,1),KG)],mat="M_StahlDunkel",inner="M_Putz")
 fo.wall((FX1,FY0,E),Y,X,FY1-FY0,H,.18,[(.4,3.0,.1,3.8,(2,1),KG),(3.4,6.2,0,2.9,(1,1),TU),(6.6,11.4,.1,3.8,(3,1),KG)],mat="M_StahlDunkel",inner="M_Putz")
 fo.wall((FX1,FY1,E),-X,Y,24,H,.18,[(.3+i*2.95,3.05+i*2.95,.1,3.8,(1,1),KG) for i in range(8)],mat="M_Weiss",inner="M_Weiss")
-fo.door((20,FY0,E),X,-Y,4,2.9,t=.18); fo.door((FX1,FY0+3.4,E),Y,X,2.8,2.9,t=.18)
+schiebetuer(fo,1,(20,FY0,E),X,-Y,4,2.9,.18); schiebetuer(fo,2,(FX1,FY0+3.4,E),Y,X,2.8,2.9,.18); matte(inn,(20.1,FY0+.35,E+.01),X,Y,3.8,2.2); matte(inn,(FX1-.35,FY0+3.5,E+.01),Y,-X,2.6,1.6)
 fo.box((18.6,-.9,6.98),(25.4,1.4,7.12),"M_Weiss"); fo.box((18.8,-.75,6.93),(25.2,1.3,6.98),"M_LichtWeiss")                                  # canopy
-fo.text("TALSTATION",(22,-.93,7.36),X,Z,-Y,.46,"M_LichtWeiss",FONT)
 fo.box((27.72,.74,E),(37.3,1.38,8.0),"M_Schwarz"); fo.box((37.1,1.0,E),(37.33,3.9,8.0),"M_Schwarz"); fo.col_box((27.7,.72,E),(37.35,1.38,8))             # living wall
 blattwand(fo,(27.7,.74,E),X,-Y,9.6,3.95); blattwand(fo,(37.33,.72,E),Y,X,3.1,3.95); blattwand(fo,(27.72,1.38,E),-Y,-X,.66,3.95)
 # stairs, lift
@@ -80,18 +79,37 @@ for x in (15,19,23,27,31,35):
 for x in range(3,61,5):
     for y in (1.7,13.3): strip(inn,x,y,C-.0,3.2)
 for x in range(22,61,5): strip(inn,x,7.5,C,3.2)
-gates(inn,21,(8.0,9.1,10.2,11.3),F); inn.rail([(21,6.0,F),(21,7.9,F)],1.1,"M_Stahl",1.2,3); inn.rail([(21,11.4,F),(21,14.4,F)],1.1,"M_Stahl",1.5,3)
+gates(inn,21,(8.0,9.1,10.2,11.3),F); inn.rail([(21,7.15,F),(21,7.9,F)],1.1,"M_Stahl",1.2,3); inn.rail([(21,12.75,F),(21,14.4,F)],1.1,"M_Stahl",1.5,3); schwenktor(inn,"Schwenktor",(21,12.65),-Y,1.15,F)
+# waiting lines: tickets below, turnstiles above, two lanes to the cabins; the exit runs along the other side of the hall
+sp=part("SM_Tal_Absperrung",ST); le=part("SM_Tal_Leitlinien",ST); wg=part("SM_Tal_Wegweiser",ST); EB=E+.01
+for q_ in ([(15.,7.3),(15.,5.3),(20.6,5.3)],[(20.6,8.3),(20.6,6.3),(16.1,6.3)],[(15.,7.3),(19.5,7.3)],[(16.1,8.3),(20.6,8.3)]): gurt(sp,q_,EB)
+for q_ in ([(32.6,6.05),(24.8,6.05)],[(32.6,6.05),(32.6,8.25)],[(21.15,7.15),(23.6,7.15),(31.4,7.15)],[(32.45,11.75),(32.45,14.3)],[(10.,13.02),(13.7,13.02)]): gurt(sp,q_,F)
+gurt(sp,[(23.6,7.15),(23.6,4.95),(32.6,4.95)],F)                                   # light belts keep waiting line and exit apart, the hall stays open
+leitlinie(le,[(22.,4.0),(22.,9.4),(23.55,9.4)],EB); leitlinie(le,[(22.,4.75),(21.,4.75)],EB,(0,0)); leitlinie(le,[(32.95,9.2),(34.2,9.2),(34.2,5.5),(33.0,5.5)],F); leitlinie(le,[(9.9,2.4),(17.5,2.4),(22.,3.2),(38.5,3.2),(40.6,3.0)],F)
+tafel(wg,(22.,8.1,E+3.05),-Y,"UPHILL","auf",7.94); tafel(wg,(34.0,7.3,F+2.75),Y,"UPHILL","auf",C); tafel(wg,(21.,9.65,F+2.75),X,"UPHILL","auf",C)
+tafel(wg,(21.,2.6,F+2.75),-X,"EXIT","auf",C); tafel(wg,(39.9,3.0,F+2.75),-X,"EXIT","ab",C); plakat(wg,10.9,1.0,F,-X,"EXIT"); plakat(wg,35.9,9.4,F,-X,"UPHILL"); plakat(wg,18.0,.3,E,-Y,"UPHILL")
 kubus(inn,53.5,8.6,61.6,14.4,F,3.1,(55,57.4))
 sg.sign("WC",(56.2,8.5,F+2.6),-Y,1.6); counter(inn,42.5,47.5,11.2,12.0,F,-1,2); kubus(inn,42.5,14.0,47.5,14.45,F,2.4); inn.screen(2,(45,13.98,F+1.7),-Y,1.2)
 for i in range(4):
     cafetisch(inn,37.2+(i%2)*2.4,9.6+(i//2)*2.4,F)
 bench(inn,30,1.2,F,2.4); bench(inn,36,1.2,F,2.4); bench(inn,57,1.3,F,2.4); binn(inn,39.2,.75,F); inn.screen(0,(33,.52,F+2.2),Y,1.4); inn.screen(1,(18.2,14.45,F+2.2),-Y,1.4)
 leitstand(inn,16.6,19.4,12.2,14.4,F,-1,"SM_Tal")       # operator booth
+feuerloescher(inn,(13.0,8.4,E),X); defibrillator(inn,(13.0,9.1,E),X); feuerloescher(inn,(61.8,3.2,F),-X); defibrillator(inn,(53.488,11.4,F),-X)
+deckenteile(inn,[(x,y) for x in (17,21,25,29,33) for y in (4.9,)],7.935); deckenteile(inn,[(x,y) for x in range(20,61,5) for y in (4.4,10.6)],C)
+skistaender(inn,29.6,.62,E,3.0,0.) if 0 else None; skistaender(vp,15.6,-.55,E,3.0,0.,[(1,1),(2,-1),(4,1),(7,-1),(9,1),(12,1)]); skistaender(vp,27.2,-3.9,E,3.0,0.,[(0,1),(3,1),(5,-1),(8,1)]) if 0 else None; hecke(vp,40.5,-.3,E,3.); hecke(vp,44.5,-.3,E,3.)
 OT=Matrix.Translation((0,7.5,0)); inn.M=OT; fahrspur(inn,F); inn.M=Matrix()
 te=part("SM_Tal_Seilbahntechnik",TE); te.M=OT; spurtechnik(te,F,C,gef=.16); te.M=Matrix()
 for i in range(2): schrank(inn,14.4+i*.95,14.25,F,-Y)
 for i,(x,y,n,w) in enumerate(((3.2,14.2,-Y,2.0),(3.2,.8,Y,2.0),(23.4,12.6,X,1.8))): bildschirm(f"SM_Tal_Bildschirm_Halle_{i+1}",(x,y,F+2.95),n,w,w*.5625); u_=Z.cross(n); [inn.cyl(V((x,y,F+2.9+w*.28))+u_*d-n*.03,V((x,y,C))+u_*d-n*.03,.014,10,"M_Stahl") for d in (-w*.35,w*.35)]
-bildschirm("SM_Tal_Bildschirm_Aussen_1",(12.12,7.5,E+2.15),-X,4.2,2.36,.05); stele("SM_Tal_Bildschirm_Stele",15.2,-3.4,E,(-.35,-.94,0),fo)
+bildschirm("SM_Tal_Bildschirm_Aussen_1",(12.12,7.5,E+2.15),-X,4.2,2.36,.05); stele("SM_Tal_Bildschirm_Stele",12.1,-1.2,E,(-.35,-.94,0),fo)
+# ---- building services and close-up details
+ht=part("SM_Tal_Haustechnik",ST); luftrohr(ht,(18.6,5.35),(61.,5.35),C-.42,C); kabelbahn(ht,(18.6,11.45),(53.,11.45),C-.30,C); uhr(ht,(29.5,9.65,F+3.2),X,.34,decke=C); uhr(ht,(13.0,6.9,E+2.75),X,.30); schliessfaecher(inn,(61.8,9.6-1.2,F),-Y,-X,8)
+z1=zone("Foyer_Tickets"); thekendetails(z1,14.2,18.8,10.6,11.4,EB,-1,3); prospekt(z1,13.32,7.6,EB,-pi/2); pflanze(z1,13.55,12.55,EB,1.6); pflanze(z1,19.7,12.4,EB,1.5); sockel(z1,(13.18,1.6),(13.18,13.0),X,EB); [steckdose(z1,(13.18,y,EB+.32),X) for y in (2.4,6.4,10.2)]; [handschuh(z1,17.2+i*.06,10.72+i*.02,EB+1.066,.6+i*.7) for i in range(2)]; konvektor(z1,(13.4,12.72),(19.2,12.72),EB)
+z2=zone("Foyer_Baenke"); rucksack(z2,30.4,3.02,EB+.45,.1); helm(z2,31.4,3.0,EB+.455,"M_Weiss",.6); becher(z2,34.9,2.98,EB+.455); handschuh(z2,33.6,3.05,EB+.45,1.2); handschuh(z2,33.72,2.98,EB+.45,.7); buch(z2,34.3,3.0,EB+.455,.21,.29,.004,"M_WegBlau",.4); pflanze(z2,36.35,2.2,EB,1.7); streukiste(z2,28.6,12.4,EB,pi) if 0 else None; rucksack(z2,32.75,2.95,EB,-.2,"M_Rot"); konvektor(z2,(25.,12.72),(33.6,12.72),EB); konvektor(z2,(25.,1.68),(35.8,1.68),EB)
+z3=zone("Cafe"); ladentisch(z3,42.6,47.4,13.98,F); thekendetails(z3,42.5,47.5,11.2,12.0,F,-1,2,True); vitrine(z3,44.0,11.32,F+1.0645,-1,1.2); [gedeck(z3,37.2+(i%2)*2.4,9.6+(i//2)*2.4,F+.741,i) for i in range(4)]; pflanze(z3,41.4,13.4,F,1.6); pflanze(z3,48.6,13.4,F,1.8); [becher(z3,46.6+i*.085,11.33,F+1.0645+j*.0,"M_Weiss") for i in range(4) for j in (0,)]; rucksack(z3,36.3,8.9,F,.5,"M_StahlDunkel"); konvektor(z3,(36.8,14.35),(42.2,14.35),F)
+z4=zone("Halle_Baenke"); rucksack(z4,29.4,1.22,F+.45,0.,"M_Orange"); helm(z4,30.6,1.2,F+.455,"M_Schwarz",.3); becher(z4,36.8,1.18,F+.455); buch(z4,35.6,1.2,F+.455,.21,.29,.004,"M_Rot",-.3); handschuh(z4,35.2,1.22,F+.45,.9); pflanze(z4,33.0,.85,F,1.5); konvektor(z4,(24.,.42),(40.5,.42),F); konvektor(z4,(24.,14.35),(33.,14.35),F)
+z5=zone("Halle_Hinten"); rucksack(z5,56.4,1.32,F+.45,.15); becher(z5,57.8,1.28,F+.455); pflanze(z5,59.4,.95,F,1.8); pflanze(z5,61.2,4.4,F,1.7); prospekt(z5,52.6,8.3,F,pi) if 0 else prospekt(z5,50.6,.75,F,0.); sockel(z5,(61.8,.6),(61.8,14.4),-X,F); [steckdose(z5,(61.788,y,F+.32),-X) for y in (2.2,4.9,11.)]; konvektor(z5,(50.,.42),(60.8,.42),F)
+z6=zone("Bahnsteig"); streukiste(z6,1.1,13.9,F,pi); stiel(z6,(1.75,14.34,F),-Y,"besen"); stiel(z6,(2.25,14.34,F),-Y,"schaufel"); konvektor(z6,(3.,14.35),(13.6,14.35),F); konvektor(z6,(3.,.42),(14.,.42),F); handschuh(z6,8.9,1.4,F,2.2)
 # line tower, ropes, cabin course
 STX,ST1,ST2=-14.,0.,.10; steig=seillinie(STX,ST1,ST2)
 sz=part("SM_Tal_Einfahrtsstuetze",TE); sz.M=Matrix.Translation((STX,7.5,0)); KH=kopfhoehe(F+SEIL+steig(STX)+(ST1-ST2)/2*0,ST1,ST2); mast(sz,0.,KH,-1); sz.M=Matrix(); rollen("Tal",Matrix.Translation((STX,7.5,0)),KH,-ST2,-ST1,-1)
@@ -163,7 +181,7 @@ for sx_,sy_,a,n_ in ((22,-34,.12,60),(6.2,-27,1.45,46),(47,-15.8,.05,50),(63,-32
     [pk.face((a_[0],a_[1],b_2[1],b_2[0]),"M_Bitumen",Z) for a_,b_2 in zip(L_,L_[1:])]
 rinne(pk,(11,-31.25),(60.5,-31.25),EA_); rinne(pk,(11,-13.25),(60.5,-13.25),EA_)
 # bays: number, type, centre, driving-in direction
-SYM=bpy.data.fonts.load("C:/Windows/Fonts/seguisym.ttf"); SLOTS=[]; ML=lambda a,b,m="M_Linie":pm.box((a[0],a[1],EA_),(b[0],b[1],EA_+.003),m)
+SYM=bpy.data.fonts.load(next(q for q in ("C:/Windows/Fonts/seguisym.ttf","/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf") if os.path.exists(q))); SLOTS=[]; ML=lambda a,b,m="M_Linie":pm.box((a[0],a[1],EA_),(b[0],b[1],EA_+.003),m)
 def bucht(x,w,y0,y1,s,typ):
     """Bay between x and x+w; s=+1 drives in towards +v. y0 = open side."""
     nr=len(SLOTS)+1; m={"behindert":"M_LinieGelb","laden":"M_LinieGruen"}.get(typ,"M_Linie"); ya,yb=min(y0,y1),max(y0,y1); ML((x-.06,ya),(x+.06,yb),m); ML((x+w-.06,ya),(x+w+.06,yb),m)
@@ -227,11 +245,32 @@ for a,c in zip(gu,gu[1:]):
         vb.face((I_[a,b_],I_[c,b_],I_[c,d],I_[a,d]),"M_Gras",Z,None,True)
 vb.vorschau=1; parts.append(vb)
 # ---- routes and cameras
-p3=lambda u,v,z:tuple(P(u,v,z)); ent=[p3(-1.2,-52,.03),p3(-1.2,-44,.02),p3(-1.2,0,E),(18,-1.5,E),(21.6,1.4,E),(21,4,E)]
-bd=[(21,4,E),(19.4,7.6,E),(20.6,9.15,E),(24,9.15,E),(32.4,9.15,F),(33.2,9.15,F),(33.2,7.3,F),(23.2,7.3,F),(22.6,8.55,F),(19.8,8.55,F)]; on=[(19.8,11.5,F),(15.2,11.9,F),(9.5,12.5,F),(6.5,12.5,F),(6.5,11.4,F)]
-ab=[(6.5,3.6,F),(6.5,2.4,F),(17.5,2.4,F),(22,3.4,F),(38.5,3.4,F),(40.2,3.0,F),(41,3.0,F),(49.4,3.0,E),(50.4,3.0,E)]
-ROUTES={"EINGANG_1_Rampe_Tickets":("EINGANG",ent+[(16.6,6.5,E),(16.6,9.8,E)]),"EINGANG_2_Freitreppe":("EINGANG",[p3(-4.5,-30,.03),p3(-4.5,-13.4,.02),p3(-4.5,-6.8,E),p3(-4.5,-.4,E),(16,-2.4,E),(21.0,-.5,E),(21.0,3.4,E)]),"EINSTIEG_zur_Gondel":("EINSTIEG",bd+on),"AUSGANG_1_Parkplatz":("AUSGANG",ab+[(50.8,-2,E),p3(35,2,E),p3(35,-2.4,E+.1),p3(6.8,-3.6,E+.1),p3(6.8,-8,E)]),"PARKPLATZ_zum_Eingang":("EINGANG",[p3(6.8,-22,E),p3(6.8,-8,E),p3(6.8,-3.6,E+.1),p3(6.8,1.5,E),(21.6,-1.6,E),(21.6,1.4,E),(21,4,E)]),"AUSGANG_2_Vorplatz":("AUSGANG",ab+[(50.8,.4,E),(48,-3.4,E),(26.5,-3.8,E),p3(1.4,0,E),p3(1.4,-44,.02),p3(1.4,-54,.03)])}
-ZO={"GONDEL_EINSTIEG":((6.5,11.4,F),"EINSTIEG"),"GONDEL_AUSSTIEG":((6.5,3.6,F),"AUSGANG"),"EINGANG":((21.6,1.4,E),"EINGANG"),"AUSGANG_1":((50.4,1.5,E),"AUSGANG"),"AUSGANG_2":(p3(1.4,0,E),"AUSGANG"),"TICKETS":((16.6,9.8,E),"WARTEN"),"DREHKREUZE":((21,8.55,F),"WARTEN"),"SEILBAHN_ANSCHLUSS":((0,7.5,F),"TECHNIK")}
+p3=lambda u,v,z:tuple(P(u,v,z)); TK=[14.97,16.5,18.03]; GY=[8.55,9.65,10.75]                       # desks, turnstile lanes
+w_=lambda z,*q:[(a,b,z) for a,b in q]
+Q_T=[(20.9,5.8),(15.55,5.8),(15.55,6.8),(20.05,6.8),(20.05,7.8),(15.55,7.8)]; Q_D=[(33.7,5.5),(24.2,5.5),(24.2,6.6),(32.,6.6),(32.,7.75),(23.2,7.75)]; Q_A,Q_B=[(13.6,12.5),(10.2,12.5)],[(13.6,13.55),(10.2,13.55)]
+schlange("TICKETS","WARTEN",Q_T,EB,"SCHALTER_1..3",.85); schlange("DREHKREUZE","WARTEN",Q_D,F,"DREHKREUZ_1..3",.85); schlange("GONDEL_SPUR_A","WARTEN",Q_A,F,"GONDEL_EINSTIEG",.8,le); schlange("GONDEL_SPUR_B","WARTEN",Q_B,F,"GONDEL_EINSTIEG",.8,le)
+einsteigen("GONDEL_EINSTIEG",[(4.7+i*.9,y) for y in (12.25,13.05) for i in range(5)],F,-Y,"Gondel, Platz SITZ_01..10",le)
+hin=[(21.6,1.4,E),(21.6,4.4,EB)]; ab=w_(F,(6.5,3.6),(6.5,2.4),(17.5,2.4),(22,3.2),(38.5,3.2),(40.2,3.0),(41,3.0))+[(49.4,3.0,E),(50.4,3.0,E)]
+ROUTES={"EINGANG_1_Rampe":("EINGANG",[p3(-1.2,-52,.03),p3(-1.2,-44,.02),p3(-1.2,0,E),(17.5,-3.4,E),(20.8,-2.0,E)]+hin),
+ "EINGANG_2_Freitreppe":("EINGANG",[p3(-4.5,-30,.03),p3(-4.5,-13.4,.02),p3(-4.5,-6.8,E),p3(-4.5,-.4,E),(16.4,-2.3,E),(20.7,-1.4,E),(20.9,3.4,EB),(21.6,4.4,EB)]),
+ "EINGANG_3_Parkplatz":("EINGANG",[p3(6.8,-22,E),p3(6.8,-8,E),p3(6.8,-3.6,E+.1),p3(6.8,1.5,E),(21.9,-2.2,E)]+hin),
+ "SCHLANGE_Tickets":("WARTEN",[(21.6,4.4,EB)]+w_(EB,*Q_T)),
+ **{f"SCHALTER_{i+1}_hin":("EINGANG",w_(EB,(15.55,7.8),(15.5,9.1),(x,9.1),(x,9.85)) if i else w_(EB,(15.55,7.8),(15.5,9.1),(x,9.85))) for i,x in enumerate(TK)},
+ **{f"SCHALTER_{i+1}_zur_Treppe":("EINSTIEG",w_(EB,(x,9.85),(x+.5,9.1),(21.2,9.1),(23.0,10.8),(24,10.8))) for i,x in enumerate(TK)},
+ "AUTOMAT_zur_Treppe":("EINGANG",w_(EB,(21.6,4.4),(14.6,4.4),(21.2,4.75),(22.4,5.4),(22.4,8.2),(23.2,9.2),(24,9.2))),
+ "MIT_TICKET_zur_Treppe":("EINSTIEG",w_(EB,(21.6,4.4),(22.6,5.4),(22.6,8.2),(23.2,9.2),(24,9.2))),
+ "TREPPE_1_links":("EINSTIEG",[(24,9.2,EB),(32.4,9.2,F),(33.3,8.9,F),(33.7,5.5,F)]),"TREPPE_2_rechts":("EINSTIEG",[(24,10.8,EB),(32.4,10.8,F),(33.2,10.2,F),(33.7,5.5,F)]),
+ "SCHLANGE_Drehkreuze":("WARTEN",w_(F,*Q_D)),
+ **{f"DREHKREUZ_{i+1}":("EINSTIEG",w_(F,(23.2,7.75),(22.3,y),(19.9,y),(17.6,11.35),(15.9,11.95),(14.5,12.5 if i%2==0 else 12.9),(13.6,12.5 if i%2==0 else 13.55))) for i,y in enumerate(GY)},
+ "EINSTIEG_Spur_A":("EINSTIEG",w_(F,*Q_A,(8.4,12.5),(6.5,12.4),(6.5,11.4))),"EINSTIEG_Spur_B":("EINSTIEG",w_(F,*Q_B,(8.4,13.4),(6.5,13.05),(6.5,11.4))),
+ "BARRIEREFREI_1_zum_Lift":("EINSTIEG",w_(EB,(21.6,4.4),(23.6,6.6),(34.5,7.0),(35.1,8.2),(35.1,10.1))),"BARRIEREFREI_2_ab_Lift":("EINSTIEG",w_(F,(35.1,10.1),(34.4,9.9),(33.4,10.2),(33.4,8.9),(33.7,5.5))),
+ "AUSGANG_1_Parkplatz":("AUSGANG",ab+[(50.8,-2,E),p3(37,2,E),p3(37,-3.2,E+.1),p3(61.7,-3.2,E+.1),p3(61.7,-8,E)]),
+ "AUSGANG_2_Vorplatz":("AUSGANG",ab+[(50.8,.4,E),(48,-3.4,E),(26.5,-4.6,E),p3(1.4,0,E),p3(1.4,-44,.02),p3(1.4,-54,.03)])}
+ABLAUF+=[dict(schritt=i+1,name=n_,schlange=s_,wege=list(r_),regel=t_) for i,(n_,s_,r_,t_) in enumerate((
+ ("Ankommen",None,[q for q in ROUTES if q.startswith("EINGANG_")],"einen Weg zufaellig waehlen"),("Ticket kaufen","TICKETS",["SCHLANGE_Tickets"]+[q for q in ROUTES if q.startswith("SCHALTER")],"hinten anstellen, an den ersten freien Schalter; mit Ticket Schritt ueberspringen: MIT_TICKET_zur_Treppe"),
+ ("Treppe hoch",None,["TREPPE_1_links","TREPPE_2_rechts"],"mit Kinderwagen oder Rollstuhl BARRIEREFREI_1 und _2"),("Drehkreuz","DREHKREUZE",["SCHLANGE_Drehkreuze","DREHKREUZ_1","DREHKREUZ_2","DREHKREUZ_3"],"Drehkreuz 1 und 3 fuehren in Spur A, 2 in Spur B"),
+ ("Auf Gondel warten","GONDEL_SPUR_A",["EINSTIEG_Spur_A","EINSTIEG_Spur_B"],"beide Spuren abwechselnd leeren, hoechstens 10 Personen je Gondel, danach Plaetze GONDEL_EINSTIEG"),("Aussteigen und gehen",None,["AUSGANG_1_Parkplatz","AUSGANG_2_Vorplatz"],"nur in Pfeilrichtung, nie durch die Drehkreuze zurueck")))]
+ZO={"GONDEL_EINSTIEG":((6.5,11.4,F),"EINSTIEG"),"GONDEL_AUSSTIEG":((6.5,3.6,F),"AUSGANG"),"EINGANG":((21.6,1.4,E),"EINGANG"),"AUSGANG_1":((50.4,1.5,E),"AUSGANG"),"AUSGANG_2":(p3(1.4,0,E),"AUSGANG"),**{f"SCHALTER_{i+1}":((x,9.85,EB),"WARTEN") for i,x in enumerate(TK)},**{f"AUTOMAT_{i+1}":((14.6,3.2+i*1.2,EB),"WARTEN") for i in range(3)},**{f"DREHKREUZ_{i+1}":((21,y,F),"WARTEN") for i,y in enumerate(GY)},"LIFT_UNTEN":((35.1,10.1,EB),"EINSTIEG"),"LIFT_OBEN":((35.1,10.1,F),"EINSTIEG"),"SEILBAHN_ANSCHLUSS":((0,7.5,F),"TECHNIK")}
 routes(ROUTES,"SM_Tal_Wegmarkierung",ST,ZO)
-CAMS=[("Innen_Tal_Theke",(41.0,7.6,F+1.75),(45.2,11.4,F+.65),24),("Innen_Tal_Bank",(32.6,3.2,F+1.35),(30.2,1.1,F+.42),26),("Innen_Tal_Cafe",(34.8,8.0,F+1.55),(38.4,11.0,F+.5),26),("Innen_Tal_Recycling",(38.4,2.6,F+1.35),(39.2,.75,F+.55),32),("Tal_Mastkopf",(-19.5,1.5,14.2),(-13,6.5,13.6),32),("Innen_Tal_Antrieb",(7.0,9.6,11.6),(11.6,7.2,12.95),19),("Innen_Tal_Monitore",(18.3,13.55,10.35),(17.9,12.3,10.2),24),("Innen_Tal_Automat",(16.2,2.6,5.7),(13.4,4.6,5.0),28),("Innen_Tal_Schrank_ganz",(15.9,11.7,10.6),(14.8,14.2,10.0),28),("Innen_Tal_WC",(50.6,4.9,10.7),(56.5,8.9,10.4),24),("Innen_Tal_Taster",(17.95,12.98,10.55),(17.5,12.35,9.83),24),("Innen_Tal_Schaltschrank",(14.4,13.1,10.5),(14.2,14.25,10.42),45),("Innen_Tal_Leitstand",(19.15,14.1,10.95),(17.4,12.4,9.95),15),("Innen_Tal_Einstieg",(16.6,13.2,10.75),(3.5,9.2,10.3),20),("Tal_Stuetze",(-29,-8,3),(-13,7,11.5),30),("Tal_Fassade",(27,-13,6.2),(47,1,9.6),24),("Tal_Stelzen",(-10,-9,1.7),(9,4,8.4),24),("Tal_Gesamt",tuple(P(-22,-74,17)),tuple(P(16,-6,5)),27),("Tal_Parkplatz",tuple(P(66,-36.5,E+5.2)),tuple(P(24,-10,E+.6)),24),("Tal_Parkplatz_Detail",tuple(P(4.6,-15,E+1.7)),tuple(P(26,-6.2,E+.5)),26),("Tal_Eingang",(10.5,-9,E+1.7),(25,1.4,E+2.2),24),("Tal_Seite",(-16,-29,2.0),(12,3,7.6),23),("Tal_Klinker",tuple(P(-8.4,-22,1.5)),tuple(P(-2.9,-15,1.9)),30),("Tal_Schranke",tuple(P(83,-38,E+3)),tuple(P(60,-24,E+.8)),28),("Innen_Tal_Drehkreuz",(18.7,11.9,10.55),(21.2,9.2,9.75),24),("Innen_Tal_Foyer",(35.8,2.4,5.7),(17,9.5,5.6),20),("Innen_Tal_Halle",(35,2.2,10.7),(8,8.6,10.6),20)]; SUN=(52,0,-48)
+CAMS=[("Innen_Tal_Nah_Theke",(17.6,12.7,E+1.75),(16.2,10.8,E+.85),24),("Innen_Tal_Nah_Cafe",(41.2,10.3,F+1.65),(45.2,13.4,F+1.1),24),("Innen_Tal_Nah_Bank",(29.2,5.2,E+1.35),(32.2,2.8,E+.4),28),("Tal_Schiebetuer",(24.6,-4.6,E+1.65),(21.4,1.6,E+1.45),24),("Innen_Tal_Schiebetuer",(24.2,6.9,E+1.7),(21.6,1.4,E+1.5),20),("Innen_Tal_Warten_Tickets",(23.2,3.6,E+2.1),(16.5,8.2,E+.8),22),("Innen_Tal_Warten_Drehkreuze",(35.2,4.2,F+2.3),(24.5,8.4,F+.7),22),("Innen_Tal_Ausgang",(8.6,3.4,F+1.75),(24,2.7,F+1.5),20),("Innen_Tal_Spuren",(16.2,11.6,F+1.8),(7.5,13.0,F+.7),20),("Innen_Tal_Theke",(41.0,7.6,F+1.75),(45.2,11.4,F+.65),24),("Innen_Tal_Bank",(32.6,3.2,F+1.35),(30.2,1.1,F+.42),26),("Innen_Tal_Cafe",(34.8,8.0,F+1.55),(38.4,11.0,F+.5),26),("Innen_Tal_Recycling",(38.4,2.6,F+1.35),(39.2,.75,F+.55),32),("Tal_Mastkopf",(-19.5,1.5,14.2),(-13,6.5,13.6),32),("Innen_Tal_Antrieb",(7.0,9.6,11.6),(11.6,7.2,12.95),19),("Innen_Tal_Monitore",(18.3,13.55,10.35),(17.9,12.3,10.2),24),("Innen_Tal_Automat",(16.2,2.6,5.7),(13.4,4.6,5.0),28),("Innen_Tal_Schrank_ganz",(15.9,11.7,10.6),(14.8,14.2,10.0),28),("Innen_Tal_WC",(50.6,4.9,10.7),(56.5,8.9,10.4),24),("Innen_Tal_Taster",(17.95,12.98,10.55),(17.5,12.35,9.83),24),("Innen_Tal_Schaltschrank",(14.4,13.1,10.5),(14.2,14.25,10.42),45),("Innen_Tal_Leitstand",(19.15,14.1,10.95),(17.4,12.4,9.95),15),("Innen_Tal_Einstieg",(16.6,13.2,10.75),(3.5,9.2,10.3),20),("Tal_Stuetze",(-29,-8,3),(-13,7,11.5),30),("Tal_Fassade",(27,-13,6.2),(47,1,9.6),24),("Tal_Stelzen",(-10,-9,1.7),(9,4,8.4),24),("Tal_Gesamt",tuple(P(-22,-74,17)),tuple(P(16,-6,5)),27),("Tal_Parkplatz",tuple(P(66,-36.5,E+5.2)),tuple(P(24,-10,E+.6)),24),("Tal_Parkplatz_Detail",tuple(P(4.6,-15,E+1.7)),tuple(P(26,-6.2,E+.5)),26),("Tal_Eingang",(10.5,-9,E+1.7),(25,1.4,E+2.2),24),("Tal_Seite",(-16,-29,2.0),(12,3,7.6),23),("Tal_Klinker",tuple(P(-8.4,-22,1.5)),tuple(P(-2.9,-15,1.9)),30),("Tal_Schranke",tuple(P(83,-38,E+3)),tuple(P(60,-24,E+.8)),28),("Innen_Tal_Drehkreuz",(18.7,11.9,10.55),(21.2,9.2,9.75),24),("Innen_Tal_Foyer",(35.8,2.4,5.7),(17,9.5,5.6),20),("Innen_Tal_Halle",(35,2.2,10.7),(8,8.6,10.6),20)]; SUN=(52,0,-48)
 LOOK=dict(sonne=5.2,weich=.009,farbe=(1,.90,.76),wolken=(3.1,1.4,0),horizont=(.74,.84,.96),zenit=(.07,.21,.58),w0=.52,himmel=.9,belichtung=.0,kontrast="AgX - Medium High Contrast",dunst=[6000,.80,.85,.90])
